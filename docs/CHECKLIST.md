@@ -11,7 +11,8 @@
 - [x] Colab 노트북: clone → 실행 → push 동작 확인
 - [x] 작업일지·체크리스트·CLAUDE.md
 - [ ] 발표 날짜 확인 (계획서상 14주차)
-- [ ] 교수님께 확인: ① 보상 재정의(reward shaping) 허용 여부 ② 라이브러리 사용 가능 여부
+- [x] 구현 방식 결정: RL 라이브러리(Stable-Baselines3 등) 없이 직접 구현 (수업 실습 코드 기반)
+- [ ] 교수님께 확인: 보상 재정의(reward shaping) 허용 여부
 - [ ] 로컬 컴퓨터에 레포 clone, Claude Code 실행 확인
 
 ## 1. 환경 분석

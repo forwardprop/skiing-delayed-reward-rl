@@ -28,6 +28,8 @@
 
 ## 과제 요구사항 (강의 11장 p.29)
 - Gym 환경 하나에 **수업에서 배운 RL 알고리즘**을 적용, 여러 개 비교 가능. 프레임워크: DeZero 또는 PyTorch.
+- **알고리즘은 직접 구현** (사용자 확인). Stable-Baselines3·RLlib 등 RL 라이브러리 사용 금지. 수업 실습 코드(밑시딥4)를 바탕으로 수정.
+  Gymnasium·ALE(환경), PyTorch/DeZero, NumPy, Matplotlib은 사용.
 - 보고서는 **PPT**, 전원 발표 (계획서상 14주차 — 정확한 날짜는 사용자에게 확인)
   1. 문제 정의: 환경 설명, state·action·reward 정의
   2. 적용 방법: 알고리즘, 하이퍼파라미터 설정
