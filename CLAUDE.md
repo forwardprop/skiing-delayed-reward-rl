@@ -39,7 +39,10 @@
 ## 배운 범위 (강의자료 기준) — 이 밖의 알고리즘은 쓰지 않음
 - 실습 코드까지: Q-learning, SARSA, MC, Q-Network, **DQN**(경험 재생, 타깃 네트워크), Simple PG, **REINFORCE**, **REINFORCE + baseline**, **Actor-Critic**(1-step TD), CNN 특징 추출 + CarRacing 예제
 - 개념만: Double DQN, PER, Dueling DQN, A2C/A3C, PPO, DDPG, SAC
-- 수업에 없음: reward shaping, GAE/λ, n-step → 쓰려면 사용자·교수님 확인 후
+- 수업에 없음: GAE/λ, n-step → 쓰지 않음
+- **보상 재정의(게이트 통과 중간 보상)는 사용하기로 결정** (사용자 결정, 교수님 확인 없이 진행).
+  근거: 07강 p.20 응용 표(오차 감소 +, 진척 + 같은 중간 보상 예시), 01강 p.13 희소·지연 보상, 과제 요구사항 "reward 정의".
+  조건: 원래 보상 실험도 함께 보고하고, 평가는 항상 원래 게임 점수로.
 - 수업에서 이미 다룬 환경(피함): CartPole, MountainCar, CarRacing, 그리드월드
 
 ## 환경: Atari Skiing (`ALE/Skiing-v5`)
