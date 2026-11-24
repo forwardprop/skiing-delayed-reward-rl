@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Training outputs (large / reproducible) - keep them out of git
+runs/
+checkpoints/
+*.pt
+*.pth
+*.npz
+*.pkl
+videos/
+*.mp4
+*.gif
+wandb/
+
+# Small result files (CSV / PNG summaries) and README figures are tracked
+!docs/**/*.gif
+!docs/**/*.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+.env
+*.token
