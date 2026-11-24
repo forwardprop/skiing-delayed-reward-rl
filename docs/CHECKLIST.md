@@ -14,6 +14,8 @@
 - [x] 구현 방식 결정: RL 라이브러리(Stable-Baselines3 등) 없이 직접 구현 (수업 실습 코드 기반)
 - [x] 보상 재정의 사용 결정 (근거: 07강 p.20 응용 표 / 원래 보상 결과도 함께 보고, 평가는 원래 점수)
 - [ ] 로컬 컴퓨터에 레포 clone, Claude Code 실행 확인
+- [ ] 로컬: 강의 PDF를 `reference/slides/`에 복사, 밑시딥4 코드를 `reference/dlfs4/`에 clone
+- [x] 강의 내용 요약 `docs/course_notes.md` (Claude Code가 PDF 없이도 배운 범위 확인 가능)
 
 ## 1. 환경 분석
 - [x] RAM에서 스키어 x좌표 주소 찾기 → `RAM[25]` (docs/ram_map.md)
