@@ -60,7 +60,7 @@
 - **강의 내용 요약은 `docs/course_notes.md`** — 원본 PDF가 없어도 이걸로 배운 범위·수식·슬라이드 쪽수를 확인.
 - 강의 슬라이드 PDF는 **커밋하지 않음** (나중에 공개 예정, git 기록에 남음). 로컬은 `reference/slides/`에 두면 됨 (`.gitignore`로 제외). 클라우드 세션은 대화 첨부로 받음.
 - **실습 코드는 전부 밑시딥4 공개 코드** (교수님 별도 코드 없음): DQN `ch08/dqn.py`, 경험 재생 `ch08/replay_buffer.py`, `ch09/simple_pg.py`·`reinforce.py`·`actor_critic.py`, PyTorch판 `pytorch/`.
-  로컬: `git clone https://github.com/oreilly-japan/deep-learning-from-scratch-4.git reference/dlfs4`
+  로컬: `git clone https://github.com/WegraLee/deep-learning-from-scratch-4.git reference/dlfs4`
   **옛 gym API**(4개 반환)라서 Gymnasium(5개 반환, terminated/truncated)에 맞게 고쳐 쓸 것.
 
 ## Colab

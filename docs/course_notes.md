@@ -20,7 +20,7 @@ Claude 세션은 원본 PDF가 없을 때 이 파일을 기준으로 "배운 범
 - 지금(Gymnasium 1.x): `state, info = env.reset()`, `next_state, reward, terminated, truncated, info = env.step(a)`, `done = terminated or truncated`
 - 가치 목표에서 "다음 상태 가치 0"은 원칙적으로 `terminated`일 때만 (시간 초과 `truncated`는 끝난 게 아니라 잘린 것). 이 차이를 코드 주석에 남길 것.
 
-로컬에서는 `git clone https://github.com/oreilly-japan/deep-learning-from-scratch-4.git reference/dlfs4`로 받아 두면 Claude Code가 바로 참고할 수 있습니다 (`reference/`는 git 제외).
+로컬에서는 `git clone https://github.com/WegraLee/deep-learning-from-scratch-4.git reference/dlfs4`로 받아 두면 Claude Code가 바로 참고할 수 있습니다 (`reference/`는 git 제외).
 
 ## 08강 Neural Networks (신경망 기초)
 - MLP, 활성화 함수(sigmoid, tanh, ReLU), 손실 함수(MSE 등), 경사하강법, 오차역전파 (p.2–17)
