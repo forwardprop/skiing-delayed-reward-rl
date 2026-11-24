@@ -1,0 +1,54 @@
+# CLAUDE.md — 프로젝트 안내 (Claude 세션용)
+
+이 레포는 **두 곳의 Claude가 번갈아** 작업합니다: claude.ai 클라우드 세션과 사용자 컴퓨터의 Claude Code.
+두 세션은 대화 내용을 공유하지 않으며, **공유되는 것은 이 GitHub 레포뿐**입니다.
+그래서 맥락은 전부 이 파일, `docs/WORKLOG.md`, `docs/CHECKLIST.md`에 남깁니다.
+
+## 세션 시작할 때
+1. `git pull --rebase`
+2. `docs/WORKLOG.md`의 **가장 최근 항목**과 `docs/CHECKLIST.md`를 읽고, 다음 할 일을 사용자에게 한 줄로 확인
+3. 사용자가 Colab에서 올린 결과(`results/`)가 있으면 먼저 확인
+
+## 세션 끝낼 때 (또는 큰 단계 하나를 마칠 때)
+1. `docs/WORKLOG.md` **맨 위**에 새 항목 추가 (형식은 파일 안의 템플릿)
+2. `docs/CHECKLIST.md` 체크 상태 갱신, 새로 생긴 할 일 추가
+3. 커밋·push — 다른 쪽 세션이 이어받을 수 있게 **작업 도중이라도 push**
+
+## 사용자
+- 충북대 지능로봇공학과 「강화학습」 수강생, GitHub `forwardprop`. 대화는 한국어.
+- **코드와 개념을 전부 직접 이해해야 함** (발표·면접 대비). 코드는 읽기 쉽게, 핵심 부분은 주석으로 설명하고, 새로 넣은 개념은 대화에서 설명할 것.
+- 컴퓨터 사양이 높지 않음 → 기본은 CPU(RAM 입력), GPU가 필요한 실험만 Colab.
+
+## 커밋 규칙
+- 작성자: `forwardprop <313776354+forwardprop@users.noreply.github.com>` (레포 로컬 git config로 설정)
+- AI 사용을 숨기지 않기로 함 → Claude가 만든 커밋에는 `Co-Authored-By` 줄을 **넣는다**.
+- 모델 가중치·영상·실행 기록은 커밋하지 않음 (`.gitignore`). CSV·요약 PNG처럼 작은 결과만 `results/`에.
+- 밑시딥4 코드를 바탕으로 한 파일은 맨 위에 출처 주석:
+  `# Based on deep-learning-from-scratch-4/<경로> (MIT License, Koki Saitoh)` + 수정 내용 한 줄
+
+## 과제 요구사항 (강의 11장 p.29)
+- Gym 환경 하나에 **수업에서 배운 RL 알고리즘**을 적용, 여러 개 비교 가능. 프레임워크: DeZero 또는 PyTorch.
+- 보고서는 **PPT**, 전원 발표 (계획서상 14주차 — 정확한 날짜는 사용자에게 확인)
+  1. 문제 정의: 환경 설명, state·action·reward 정의
+  2. 적용 방법: 알고리즘, 하이퍼파라미터 설정
+  3. 결과: 학습 그래프, **결과 동영상**, 분석(알고리즘 비교, 하이퍼파라미터 비교)
+  4. 결론 / 별첨: 프로그램 소스
+
+## 배운 범위 (강의자료 기준) — 이 밖의 알고리즘은 쓰지 않음
+- 실습 코드까지: Q-learning, SARSA, MC, Q-Network, **DQN**(경험 재생, 타깃 네트워크), Simple PG, **REINFORCE**, **REINFORCE + baseline**, **Actor-Critic**(1-step TD), CNN 특징 추출 + CarRacing 예제
+- 개념만: Double DQN, PER, Dueling DQN, A2C/A3C, PPO, DDPG, SAC
+- 수업에 없음: reward shaping, GAE/λ, n-step → 쓰려면 사용자·교수님 확인 후
+- 수업에서 이미 다룬 환경(피함): CartPole, MountainCar, CarRacing, 그리드월드
+
+## 환경: Atari Skiing (`ALE/Skiing-v5`)
+- `skiing_rl/envs.py`의 `make_env()` 사용. sticky action 끔(`repeat_action_probability=0`) → 매 에피소드 같은 코스.
+- 관측: RAM 128바이트(기본) 또는 화면. 행동: `NOOP`, `RIGHT`, `LEFT`.
+- 보상(직접 확인): 매 step −6~−7(경과 시간), **마지막 step에 놓친 게이트 벌점이 한꺼번에**(게이트당 약 −500).
+- 무작위 정책: 10판 평균 −15,873 ± 1,778, 에피소드 약 1,000 step, RAM 입력 한 판 약 0.3초(CPU).
+- 핵심 질문: **지연 보상에서 MC(REINFORCE) vs TD(Actor-Critic, DQN)가 어떻게 다른가** — 10강 요약의 Φₜ 정리와 연결.
+- 대안: Skiing이 가능성 테스트에서 안 되면 **MuJoCo Swimmer**(γ 영향 분석)로 전환.
+
+## Colab
+- `notebooks/colab_run.ipynb`: GitHub 토큰(Colab 보안 비밀 `GH_TOKEN`, 이 레포 Contents 읽기·쓰기)으로 clone → 실행 → `results/` push. 동작 확인 완료.
+- 드라이브 연결은 `USE_DRIVE = True`일 때만(긴 학습의 체크포인트·영상 보관용).
+- Colab에서 결과를 push하므로, 로컬 작업 전에는 항상 `git pull --rebase`.
