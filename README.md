@@ -16,9 +16,16 @@ Atari **Skiing**은 게이트를 놓친 벌점이 에피소드가 끝날 때 한
 | 상태 | RAM 128바이트 (기본, CPU용 MLP) 또는 화면 이미지 (CNN, GPU) |
 | 행동 | 이산 3개: `NOOP`, `RIGHT`, `LEFT` |
 | 보상 | 매 step 경과 시간만큼 작은 음수(약 −6~−7) + **에피소드 마지막에 놓친 게이트마다 약 −500** |
-| 종료 | 결승선 통과 |
+| 종료 | 결승선 통과, 또는 시간 제한 5분 (옆으로 멈춰 서면 −30,000) |
 
-무작위 정책 기준선 (10 에피소드, seed 0): 평균 수익 **−15,873 ± 1,778**, 그중 절반가량(−6,505 ~ −9,501)이 마지막 step의 게이트 벌점입니다 → [`results/random_baseline.csv`](results/random_baseline.csv)
+기준선 (seed 0) → [`results/random_baseline.csv`](results/random_baseline.csv)
+
+| 정책 | 평균 수익 | 놓친 게이트 (/20) |
+|---|---|---|
+| 무작위 (10판) | −15,873 ± 1,778 | 16.1 |
+| 직진 (항상 NOOP) | −9,013 | 11 |
+
+무작위 정책 점수의 절반가량(−6,505 ~ −9,501)이 마지막 step의 게이트 벌점이고, 아무것도 안 하고 직진만 해도 무작위보다 낫습니다. RAM에서 찾은 게임 정보(스키어 위치, 남은 게이트 수 등)는 [`docs/ram_map.md`](docs/ram_map.md)에 정리했습니다.
 
 ## 비교할 알고리즘 (계획)
 
@@ -37,7 +44,7 @@ Atari **Skiing**은 게이트를 놓친 벌점이 에피소드가 끝날 때 한
 ## 구조
 
 ```
-skiing_rl/        환경 생성(make_env), 공용 유틸
+skiing_rl/        환경 생성(make_env), 래퍼(게이트 기록·보상 재정의), 공용 유틸
 scripts/          실행 스크립트 (random_baseline.py, 이후 train_*.py)
 notebooks/        Colab 실행용 노트북 (colab_run.ipynb)
 results/          에피소드별 CSV·요약 그래프 (작은 파일만 커밋)

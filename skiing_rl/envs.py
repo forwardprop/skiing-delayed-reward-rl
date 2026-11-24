@@ -8,18 +8,24 @@ Skiing facts used throughout the project (checked with ale-py 0.12):
 import gymnasium as gym
 import ale_py
 
+from skiing_rl.wrappers import GateBonusReward, SkiingInfo
+
 gym.register_envs(ale_py)
 
 ENV_ID = "ALE/Skiing-v5"
 
 
-def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None):
+def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None, gate_bonus=None):
     """Create a Skiing environment.
 
     obs_type: "ram" (128 bytes, small MLP, CPU friendly) or "rgb" / "grayscale"
               (screen image, CNN, GPU recommended).
     repeat_action_probability=0 turns off sticky actions so every episode
     runs on the same course with deterministic dynamics.
+
+    Every env is wrapped with SkiingInfo (gate / position info in `info`).
+    gate_bonus: None = original reward; a number = reward redefinition
+                (+gate_bonus at the step a gate is passed, see GateBonusReward).
     """
     if video_dir is not None:
         render_mode = "rgb_array"
@@ -31,6 +37,9 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None):
     )
     if video_dir is not None:
         env = gym.wrappers.RecordVideo(env, video_dir, episode_trigger=lambda ep: True)
+    env = SkiingInfo(env)
+    if gate_bonus is not None:
+        env = GateBonusReward(env, gate_bonus=gate_bonus)
     if seed is not None:
         env.reset(seed=seed)
         env.action_space.seed(seed)
