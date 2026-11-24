@@ -28,6 +28,9 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Course materials (lecture slides, professor's practice code) - never commit
+reference/
+
 # Secrets
 .env
 *.token

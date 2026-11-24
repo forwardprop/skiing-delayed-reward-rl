@@ -56,6 +56,12 @@
 - 핵심 질문: **지연 보상에서 MC(REINFORCE) vs TD(Actor-Critic, DQN)가 어떻게 다른가** — 10강 요약의 Φₜ 정리와 연결.
 - 대안: Skiing이 가능성 테스트에서 안 되면 **MuJoCo Swimmer**(γ 영향 분석)로 전환.
 
+## 강의자료·실습 코드 위치 (레포에 커밋 금지)
+- 강의 슬라이드와 교수님 실습 코드는 **절대 커밋하지 않음** (나중에 공개 예정, git 기록에 남음).
+- 로컬 Claude Code: 레포 폴더 안 `reference/`에 둠 (`.gitignore`로 제외됨). 예: `reference/slides/`, `reference/code/`
+- 클라우드 세션: 대화 첨부 파일 또는 사용자 구글 드라이브 폴더에서 읽음.
+- 밑시딥4 원본 코드는 공개 레포 https://github.com/oreilly-japan/deep-learning-from-scratch-4 (MIT)에서 참고.
+
 ## Colab
 - `notebooks/colab_run.ipynb`: GitHub 토큰(Colab 보안 비밀 `GH_TOKEN`, 이 레포 Contents 읽기·쓰기)으로 clone → 실행 → `results/` push. 동작 확인 완료.
 - 드라이브 연결은 `USE_DRIVE = True`일 때만(긴 학습의 체크포인트·영상 보관용).
