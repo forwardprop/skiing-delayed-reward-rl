@@ -15,7 +15,8 @@ gym.register_envs(ale_py)
 ENV_ID = "ALE/Skiing-v5"
 
 
-def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None, gate_bonus=None):
+def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
+             gate_bonus=None, reward_mode="redistribute"):
     """Create a Skiing environment.
 
     obs_type: "ram" (128 bytes, small MLP, CPU friendly) or "rgb" / "grayscale"
@@ -26,6 +27,8 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None, gate_b
     Every env is wrapped with SkiingInfo (gate / position info in `info`).
     gate_bonus: None = original reward; a number = reward redefinition
                 (+gate_bonus at the step a gate is passed, see GateBonusReward).
+    reward_mode: "redistribute" (default, same objective as the original game)
+                 or "add" (keeps the final penalty too, gates count double).
     """
     if video_dir is not None:
         render_mode = "rgb_array"
@@ -39,7 +42,7 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None, gate_b
         env = gym.wrappers.RecordVideo(env, video_dir, episode_trigger=lambda ep: True)
     env = SkiingInfo(env)
     if gate_bonus is not None:
-        env = GateBonusReward(env, gate_bonus=gate_bonus)
+        env = GateBonusReward(env, gate_bonus=gate_bonus, mode=reward_mode)
     if seed is not None:
         env.reset(seed=seed)
         env.action_space.seed(seed)

@@ -70,23 +70,45 @@ class SkiingInfo(gym.Wrapper):
 
 
 class GateBonusReward(gym.Wrapper):
-    """보상 재정의: 게이트를 통과한 그 step에 즉시 보너스를 준다.
+    """보상 재정의: 게이트를 통과한 그 step에 즉시 +gate_bonus를 준다.
 
-    원래 Skiing은 놓친 게이트 벌점(게이트당 약 −500)을 에피소드 끝에 한꺼번에 준다(지연 보상).
-    통과하는 순간 +gate_bonus를 주면, 게이트 통과의 가치가 바로 그 행동에 연결된다.
-    (근거: 07강 p.20 응용 표의 '오차 감소 +', '주행 진척 +' 같은 중간 보상)
+    원래 점수 = −(경과 시간, 1/100초) − 500 × 놓친 게이트 수 (마지막 step에 한꺼번에)
+             = −시간 + 500 × 통과 게이트 − 10000         (게이트 20개이므로)
+
+    mode="redistribute" (기본, 권장)
+        통과 순간 +500을 주고, 대신 마지막 step의 놓친 게이트 벌점을 되돌린다(+500 × 놓친 수).
+        → 에피소드 보상 합 = −시간 + 500 × 통과 게이트 = 원래 점수 + 10000 (상수 차이)
+        → 벌점을 받는 "시점"만 앞당기고 목표 자체는 원래 게임과 같다(γ=1 기준).
+    mode="add"
+        통과 순간 +gate_bonus만 더하고 마지막 벌점은 그대로 둔다.
+        → 합 = −시간 + (500 + gate_bonus) × 통과 게이트 − 10000
+        → 게이트 하나의 가치가 원래보다 커져서, 원래 게임과 다른 목표가 된다(비교 실험용).
+
+    예외: 5분 시간 초과로 끝나면 원래 게임도 게이트 벌점을 주지 않으므로 되돌릴 벌점이 없다.
 
     - 학습에는 재정의된 보상을 쓰고, 평가는 info["original_reward"]의 합(원래 게임 점수)으로 한다.
-    - SkiingInfo로 감싼 환경 위에 씌워야 한다 (info["gate_passed"]를 사용).
+    - SkiingInfo로 감싼 환경 위에 씌워야 한다 (info["gate_passed"], info["missed_gates"] 사용).
+    (근거: 07강 p.20 응용 표의 '오차 감소 +', '주행 진척 +' 같은 중간 보상)
     """
 
-    def __init__(self, env, gate_bonus=500.0):
+    GATE_PENALTY = 500.0
+
+    def __init__(self, env, gate_bonus=500.0, mode="redistribute"):
         super().__init__(env)
+        assert mode in ("redistribute", "add")
         self.gate_bonus = gate_bonus
+        self.mode = mode
 
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
         info["original_reward"] = reward
+        shaped = reward
         if info.get("gate_passed"):
-            reward = reward + self.gate_bonus
-        return obs, reward, terminated, truncated, info
+            shaped += self.gate_bonus
+        if self.mode == "redistribute" and (terminated or truncated):
+            missed = info["missed_gates"]
+            penalty = self.GATE_PENALTY * missed
+            # 완주했을 때만 마지막 보상에 벌점이 들어 있다 (시간 초과면 벌점 없음)
+            if missed > 0 and reward <= -penalty:
+                shaped += penalty
+        return obs, shaped, terminated, truncated, info
