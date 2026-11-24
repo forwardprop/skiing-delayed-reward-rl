@@ -20,6 +20,7 @@
 - 충북대 지능로봇공학과 「강화학습」 수강생, GitHub `forwardprop`. 대화는 한국어.
 - **코드와 개념을 전부 직접 이해해야 함** (발표·면접 대비). 코드는 읽기 쉽게, 핵심 부분은 주석으로 설명하고, 새로 넣은 개념은 대화에서 설명할 것. 공부용 정리는 `docs/STUDY.md`에 누적.
 - 컴퓨터 사양이 높지 않음 → 기본은 CPU(RAM 입력), GPU가 필요한 실험만 Colab.
+- **오래 걸리는 작업(학습·실험 묶음·큰 설치)은 시작 전에 예상 시간을 먼저 알릴 것.** 토큰 낭비 없이 효율적으로 (긴 실행은 백그라운드, 결과는 요약만 읽기).
 
 ## 커밋 규칙
 - 작성자: `forwardprop <313776354+forwardprop@users.noreply.github.com>` (레포 로컬 git config로 설정)
@@ -32,7 +33,7 @@
 - Gym 환경 하나에 **수업에서 배운 RL 알고리즘**을 적용, 여러 개 비교 가능. 프레임워크: DeZero 또는 PyTorch.
 - **알고리즘은 직접 구현** (사용자 확인). Stable-Baselines3·RLlib 등 RL 라이브러리 사용 금지. 수업 실습 코드(밑시딥4)를 바탕으로 수정.
   Gymnasium·ALE(환경), PyTorch/DeZero, NumPy, Matplotlib은 사용.
-- 보고서는 **PPT**, 전원 발표 (계획서상 14주차 — 정확한 날짜는 사용자에게 확인)
+- 보고서는 **PPT**, 전원 발표 **2026-12-06(일)** (사용자 확인). 일정·실험 계획은 `docs/CHECKLIST.md` 4절
   1. 문제 정의: 환경 설명, state·action·reward 정의
   2. 적용 방법: 알고리즘, 하이퍼파라미터 설정
   3. 결과: 학습 그래프, **결과 동영상**, 분석(알고리즘 비교, 하이퍼파라미터 비교)
@@ -62,6 +63,11 @@
 - **실습 코드는 전부 밑시딥4 공개 코드** (교수님 별도 코드 없음): DQN `ch08/dqn.py`, 경험 재생 `ch08/replay_buffer.py`, `ch09/simple_pg.py`·`reinforce.py`·`actor_critic.py`, PyTorch판 `pytorch/`.
   로컬: `git clone https://github.com/WegraLee/deep-learning-from-scratch-4.git reference/dlfs4`
   **옛 gym API**(4개 반환)라서 Gymnasium(5개 반환, terminated/truncated)에 맞게 고쳐 쓸 것.
+
+## 로컬 실행 환경
+- 레포 안 `.venv/` (virtualenv, git 제외): `.venv/bin/python scripts/...`. torch CPU판, gymnasium 1.4.0, ale-py 0.12.1 (`requirements.txt`에 고정).
+- 사용자 컴퓨터: CPU 4코어, RAM 18GB, GPU 없음, sudo 없음. 측정한 학습 속도(4개 동시): REINFORCE 약 690, DQN(매 step 갱신) 약 380, Actor-Critic 약 260 step/s.
+- RAM 입력 실험은 로컬이 무료 Colab(2코어)보다 빠름 → Colab은 추가 병렬 실험과 화면+CNN(GPU)용.
 
 ## Colab
 - `notebooks/colab_run.ipynb`: GitHub 토큰(Colab 보안 비밀 `GH_TOKEN`, 이 레포 Contents 읽기·쓰기)으로 clone → 실행 → `results/` push. 동작 확인 완료.

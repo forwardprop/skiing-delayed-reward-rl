@@ -12,6 +12,26 @@
 -
 -->
 
+## 2026-11-24 (6) · 로컬
+**한 일**
+- 로컬 clone, 강의 PDF `reference/slides/`, 밑시딥4 한국어판(WegraLee) `reference/dlfs4/` 준비
+- 로컬 학습 환경 `.venv` (virtualenv — sudo 없어 apt venv 불가). 버전 고정: gymnasium 1.4.0, ale-py 0.12.1 (`requirements.txt`, Colab 노트북)
+- 프로젝트 비판적 검토 + 직접 실행 확인: 직진 −9,013 재현(seed 무관), `redistribute` 합 = 원래 + 10,000 확인, 5분 시간 초과는 4,507 step·`terminated=True`, 1 step = 4프레임
+- 학습 속도 측정(4개 동시): REINFORCE 약 690, DQN(매 step 갱신) 약 380, Actor-Critic 약 260 step/s
+- STUDY 2·3·7·9·11절 갱신(비판 #11~15), CHECKLIST 4절에 확정 실험 계획·일정
+
+**결정 / 알게 된 것**
+- 발표 **2026-12-06(일)**
+- 실험 설계: **알고리즘(MC↔TD) × 보상 시점(지연/즉시)**. `redistribute`는 지연만 없앤 대조군 → 핵심 질문에 직접 답하는 도구
+- A안 확정: 핵심 실험 seed 10개(80번), γ 비교 seed 3개(48번), 튜닝 12번 + 추가 실험. 학습 1번 = 200만 step
+- DQN: 4 step마다 갱신(Nature DQN Atari 설정, 강의 코드는 매 step — 강의자료에 갱신 주기 언급 없음 확인), 타깃망 동기화는 1만 step마다
+- STUDY 3절 오류 수정: "MC는 벌점을 그대로 반영"은 γ≈1일 때만 맞음 → MC vs TD 차이는 γ와 얽혀 있음
+- Colab: RAM 실험은 로컬(4코어)이 무료 Colab(2코어)보다 빠름 → Colab은 추가 병렬·CNN용. 노트북에 중간 push 추가, 결과 파일명을 실험마다 다르게
+
+**다음 할 일**
+- 공통 학습 루프(CSV 로그, 체크포인트, 평가, 실행 대기열) + REINFORCE 구현 → 나머지 알고리즘 → `/code-review` → 가능성 테스트
+- 오래 걸리는 실행은 시작 전에 예상 시간을 사용자에게 알릴 것
+
 ## 2026-11-24 (5) · 클라우드
 **한 일**
 - `docs/course_notes.md`: 08~11강과 프로젝트 근거가 되는 01·03·07강 부분을 요약 (수식, 슬라이드 쪽수, 실습 하이퍼파라미터 예)
