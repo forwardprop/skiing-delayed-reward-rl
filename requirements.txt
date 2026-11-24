@@ -1,6 +1,9 @@
-gymnasium[atari]>=1.0
-ale-py>=0.9
+# 버전 고정: RAM 주소(docs/ram_map.md)를 ale-py 0.12.1에서 확인함
+gymnasium[atari]==1.4.0
+ale-py==0.12.1
 numpy
 matplotlib
-torch
 moviepy
+# torch는 CPU판이면 충분 (RAM 입력 + MLP). 로컬 설치:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
