@@ -48,7 +48,7 @@ skiing_rl/        환경 생성(make_env), 래퍼(게이트 기록·보상 재�
 scripts/          실행 스크립트 (random_baseline.py, 이후 train_*.py)
 notebooks/        Colab 실행용 노트북 (colab_run.ipynb)
 results/          에피소드별 CSV·요약 그래프 (작은 파일만 커밋)
-docs/             작업일지(WORKLOG.md), 체크리스트(CHECKLIST.md), README용 그림
+docs/             작업일지(WORKLOG.md), 체크리스트(CHECKLIST.md), 공부 노트(STUDY.md), RAM 지도, README용 그림
 ```
 
 ## 실행
