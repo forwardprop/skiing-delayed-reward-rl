@@ -1,0 +1,19 @@
+{
+  "algo": "reinforce",
+  "reward": "redistribute",
+  "gamma": 0.999,
+  "lr": 0.0001,
+  "hidden": [
+    128,
+    128
+  ],
+  "seed": 0,
+  "total_steps": 500000,
+  "eval_interval": 25000,
+  "reward_scale": 0.01,
+  "gate_bonus": 500.0,
+  "tag": "lr1e-4",
+  "out_dir": "results/feasibility",
+  "ckpt_dir": "runs",
+  "print_every": 20
+}
