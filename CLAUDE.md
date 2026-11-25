@@ -72,6 +72,7 @@
 - RAM 입력 실험은 로컬이 무료 Colab(2코어)보다 빠름 → Colab은 추가 병렬 실험과 화면+CNN(GPU)용.
 
 ## Colab
-- `notebooks/colab_run.ipynb`: GitHub 토큰(Colab 보안 비밀 `GH_TOKEN`, 이 레포 Contents 읽기·쓰기)으로 clone → 실행 → `results/` push. 동작 확인 완료.
+- `notebooks/colab_run.ipynb`: GitHub 토큰(Colab 보안 비밀 `GH_TOKEN`, 이 레포 Contents 읽기·쓰기)으로 clone → `scripts/run_queue.py`로 대기열 실행(2개 동시) → **30분마다 중간 push**(push 전용 clone에 results/ 복사해서 올림 — 학습 중인 폴더에서 pull하면 쓰는 중인 CSV 때문에 실패). 2026-11-25 개편, push 함수는 로컬 가짜 원격으로만 확인 → **Colab 실제 실행은 아직 미확인**.
+- 로컬과 Colab은 **서로 다른 대기열 파일**을 돌릴 것 (같은 실험이면 결과 폴더가 겹침). 분석은 `summary.json` 있는 폴더만.
 - 드라이브 연결은 `USE_DRIVE = True`일 때만(긴 학습의 체크포인트·영상 보관용).
 - Colab에서 결과를 push하므로, 로컬 작업 전에는 항상 `git pull --rebase`.

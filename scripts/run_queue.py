@@ -28,6 +28,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("queue_file")
     p.add_argument("-j", "--jobs", type=int, default=4)
+    p.add_argument("--ckpt-dir", default=None,
+                   help="모든 실험의 체크포인트 위치를 바꿈 (Colab에서 구글 드라이브에 저장할 때)")
     q = p.parse_args()
 
     jobs, seen = [], set()
@@ -35,6 +37,8 @@ def main():
         argv = shlex.split(line, comments=True)
         if not argv:
             continue
+        if q.ckpt_dir:
+            argv += ["--ckpt-dir", q.ckpt_dir]
         a = parse_args(argv)
         name = run_name(a)
         if name in seen:
@@ -44,9 +48,10 @@ def main():
         if os.path.exists(os.path.join(out, "summary.json")):
             with open(os.path.join(out, "config.json")) as f:
                 saved = json.load(f)
-            # 학습이 시작될 때 채워지는 기본값(num_envs, rollout)은 None과 실제 값이 다를 수 있어 비교에서 제외
+            # 학습이 시작될 때 채워지는 기본값(num_envs, rollout)은 None과 실제 값이 다를 수 있어 비교에서 제외,
+            # 체크포인트 위치(ckpt_dir)는 결과와 무관하므로 제외
             diff = {k: (saved.get(k), v) for k, v in vars(a).items()
-                    if k not in ("num_envs", "rollout") and saved.get(k) != v}
+                    if k not in ("num_envs", "rollout", "ckpt_dir") and saved.get(k) != v}
             if diff:
                 raise SystemExit(f"{name}: 이미 끝난 같은 이름의 실험과 설정이 다름 {diff} (--tag로 구분할 것)")
             print(f"skip (done): {name}", flush=True)
