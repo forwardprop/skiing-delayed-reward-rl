@@ -29,17 +29,18 @@
 - [ ] 결과 영상 녹화 동작 확인 (`RecordVideo`, 로컬·Colab)
 
 ## 2. 알고리즘 구현 (배운 범위만)
-- [ ] 공통: 학습 루프, CSV 로그, 체크포인트, 평가 스크립트
-- [ ] REINFORCE
-- [ ] REINFORCE + baseline
-- [ ] Actor-Critic (1-step TD)
-- [ ] DQN (경험 재생 + 타깃 네트워크)
-- [ ] (선택) Double DQN
+- [x] 공통: 학습 루프, CSV 로그, 체크포인트, 평가 (`scripts/train.py`)
+- [x] REINFORCE
+- [x] REINFORCE + baseline
+- [x] Actor-Critic (1-step TD)
+- [x] DQN (경험 재생 + 타깃 네트워크)
+- [x] (선택) Double DQN (`--algo double_dqn`)
+- [ ] `/code-review`
 - [ ] PPO — 최고 성능 후보 (clipped 목적 함수 + 미니배치 반복, 이점은 1-step TD 또는 Gₜ − V로, GAE 안 씀)
 
 ## 3. 가능성 테스트 → 진행 여부 결정
-- [ ] RAM 입력 + 알고리즘 1~2개로 짧게 학습, 놓친 게이트 수가 줄어드는지 확인
-- [ ] **결정**: Skiing 계속 / Swimmer로 전환 (결정 이유를 WORKLOG에)
+- [x] RAM 입력 + 알고리즘 4개로 짧게 학습 → DQN(redistribute)이 직진을 넘음 (STUDY 8-5)
+- [x] **결정**: Skiing 계속 (WORKLOG 11-25 (2))
 
 ## 4. 실험 (2026-11-24 확정: A안, 약 150번 학습, 순수 계산 약 50시간)
 설계: **알고리즘(MC ↔ TD) × 보상 시점(원래=지연 / `redistribute`=즉시)**. `redistribute`는 목표는 그대로, 벌점 시점만 바꿔 "지연"만 없앤 대조군.

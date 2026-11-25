@@ -12,6 +12,25 @@
 -
 -->
 
+## 2026-11-25 (2) · 로컬
+**한 일**
+- 공통 학습 루프 `scripts/train.py` (episodes.csv·eval.csv·config.json, 평가는 항상 원래 점수 greedy 1판, init/best/last 체크포인트)
+- 알고리즘 구현: REINFORCE, REINFORCE+baseline, Actor-Critic, DQN, Double DQN (`skiing_rl/agents/`, 공통 인터페이스)
+- 가능성 테스트 2차례(50만 step, seed 0, 8번) → `results/feasibility/`, 정리는 STUDY 8-5
+- `scripts/discounted_returns.py`: 정책별 할인 수익 G₀ 표 → `results/discounted_returns.csv`
+
+**결정 / 알게 된 것**
+- **할인 수익 함정**: 원래 보상 + γ 0.999면 학습 목표상 "멈춤(시간 초과)"이 무작위보다 좋음 → REINFORCE·DQN 모두 원래 보상에서 멈춤으로 무너짐. redistribute면 사라짐 (발표 핵심 결과 후보)
+- DQN(redistribute)만 직진을 넘음(−8,312, 놓침 8). AC는 lr 1e-5에서도 직진에 굳고, REINFORCE 계열은 50만 step에 거의 못 배움
+- **Skiing 계속** (가능성 테스트 통과)
+- 교재 Actor-Critic의 `target.detach()`는 효과 없음 → 고쳐서 구현
+- lr은 알고리즘마다 범위를 따로 (AC는 매 step 갱신이라 같은 lr이어도 실제 변화가 훨씬 큼)
+- 실측 속도(4개 동시): REINFORCE 계열 약 620, DQN(4 step 갱신) 약 520, AC 약 226 step/s → AC 200만 step ≈ 2.5시간
+
+**다음 할 일**
+- 1단계 튜닝(알고리즘마다 lr 3개, 100만 step, redistribute) + DQN 갱신 주기 비교
+- `/code-review`
+
 ## 2026-11-25 · 클라우드
 **결정 / 알게 된 것**
 - "맵 만들기" 검토: 직접 스키 게임을 만드는 건 과제 조건(Gym 5개 분류) 위반이라 본 실험 불가. RAM 물체 x좌표(`RAM[62..69]`)를 바꾸면 게이트 위치가 실제로 바뀌고 통과 판정도 동작함을 확인(직진 −9,013 → −8,182)
