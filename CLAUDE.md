@@ -43,6 +43,8 @@
 - 실습 코드까지: Q-learning, SARSA, MC, Q-Network, **DQN**(경험 재생, 타깃 네트워크), Simple PG, **REINFORCE**, **REINFORCE + baseline**, **Actor-Critic**(1-step TD), CNN 특징 추출 + CarRacing 예제
 - 개념만: Double DQN, PER, Dueling DQN, A2C/A3C, PPO, DDPG, SAC
 - 수업에 없음: GAE/λ, n-step → 쓰지 않음
+- **Actor-Critic 발전형** (2026-11-25 사용자 결정): A2C·PPO 구현(이점은 1-step TD). A3C는 A2C와 같은 알고리즘(비동기만 다름)이라 A2C로 대표, DDPG는 연속 행동 전용이라 제외.
+  **SAC는 시간 남으면 마지막(4단계)에만** — 강의는 연속 행동용(11강 p.12)이라 이산판은 강의 밖 변형(2019 논문). 하게 되면 별첨으로, 출처 명시. 안 하면 결론에서 "엔트로피 붕괴의 대책"으로 소개
 - **보상 재정의(게이트 통과 중간 보상)는 사용하기로 결정** (사용자 결정, 교수님 확인 없이 진행).
   근거: 07강 p.20 응용 표(오차 감소 +, 진척 + 같은 중간 보상 예시), 01강 p.13 희소·지연 보상, 과제 요구사항 "reward 정의".
   조건: 원래 보상 실험도 함께 보고하고, 평가는 항상 원래 게임 점수로.

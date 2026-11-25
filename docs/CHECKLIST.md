@@ -35,7 +35,7 @@
 - [x] Actor-Critic (1-step TD)
 - [x] DQN (경험 재생 + 타깃 네트워크)
 - [x] (선택) Double DQN (`--algo double_dqn`)
-- [ ] `/code-review`
+- [x] `/code-review` (8건 중 7건 수정, 2026-11-25)
 - [x] PPO + A2C (`--algo ppo` / `a2c`, 같은 코드). 이점은 1-step TD, GAE·엔트로피 보너스 안 씀 (STUDY 8-6)
 
 ## 3. 가능성 테스트 → 진행 여부 결정
@@ -50,6 +50,7 @@ DQN: **4 step마다 갱신**(Nature DQN 2015 Atari 설정, 1 step = 4프레임),
 - [ ] 2단계 핵심 (약 30시간 → DQN 변경으로 단축): 알고리즘 4 × 보상 2 × γ 0.999 × **seed 10** = 80번
 - [ ] 3단계 γ 비교 (약 18시간): 알고리즘 4 × 보상 2 × γ {0.99, 0.9999} × seed 3 = 48번
 - [ ] 4단계 추가 (약 5시간): sticky action 평가(학습 없음), (선택) Double DQN, `add` 방식, 화면+CNN(Colab GPU)
+- [ ] (선택, 맨 마지막) 이산 SAC: 구현 약 1시간 + 튜닝 1.5시간 + seed 몇 개. 강의 밖 변형이라 별첨으로, 가능하면 교수님께 먼저 확인. 안 하면 결론에서 "다음 단계"로 소개
 - 우선순위대로 진행. 2단계까지만 끝나도 발표가 성립하게. 3단계 이후는 가능성 테스트 결과로 확정.
 - 결과 파일은 실험마다 다른 이름(`results/<algo>_<reward>_g<γ>_s<seed>.csv`) → 로컬·Colab push 충돌 방지. Colab 노트북은 중간 push 추가.
 
