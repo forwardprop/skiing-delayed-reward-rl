@@ -12,6 +12,21 @@
 -
 -->
 
+## 2026-11-25 (4) · 로컬
+**한 일**
+- 1단계 튜닝 19개 전부 완료 (남은 14개 104분) → `results/tune/`, 정리는 STUDY 8-7 표
+- 결과 영상 녹화 `scripts/record_video.py` (DQN 매 step: 학습 전 시간 초과 → 학습 후 35초 완주 확인)
+
+**결정 / 알게 된 것**
+- **정책 경사 계열(REINFORCE, baseline, AC, A2C, PPO) 15개 설정 모두 학습 후반에 직진(−9,013)을 못 넘음** — 대부분 엔트로피 0으로 직진에 굳거나, 거의 균등한 채 못 배움. PPO lr 1e-3만 잠깐 −7,616
+- DQN은 lr 1e-4에서 완주(놓침 0). **같은 lr에서 매 step 갱신이 4 step보다 확실히 좋음** (후반 20% −3,967 vs −5,408)
+- 해석: 직진 = 결정적 지역 최적, 확률적 정책은 굳으면 탐색이 사라지고 DQN은 ε-greedy로 탐색이 강제됨 → 결론 축이 "MC vs TD" + "탐색 유지"로 넓어짐
+- baseline lr 3e-4의 greedy −5,336은 거의 균등한 정책의 argmax 잡음 → lr 선택은 후반 20% 평균으로 (STUDY 11절 #27)
+
+**다음 할 일**
+- 사용자 확인: lr 선택 기준(후반 20% vs greedy 최고), DQN 갱신 주기(매 step 권장) → 2단계 대기열(로컬 seed 1~8 / Colab seed 9~10) 작성·시작
+- Colab 첫 실행으로 중간 push 확인
+
 ## 2026-11-25 (3) · 로컬
 **한 일**
 - A2C·PPO 구현 (`skiing_rl/agents/ppo.py`, 이점 1-step TD), 학습 루프 환경 N개 지원, 실험 대기열 `scripts/run_queue.py` (끝난 실험 건너뜀, `runs/PAUSE`로 일시정지)
