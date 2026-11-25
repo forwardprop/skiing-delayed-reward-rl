@@ -47,7 +47,10 @@
 알고리즘 4개 = REINFORCE, REINFORCE+baseline, Actor-Critic, DQN. 학습 1번 = 200만 step. 로컬 4개 동시, Colab은 추가 병렬.
 DQN: **4 step마다 갱신**(Nature DQN 2015 Atari 설정, 1 step = 4프레임), **타깃망 동기화는 1만 step마다**(강의는 20 에피소드마다, Skiing은 에피소드 길이가 528~4,507로 들쑥날쑥).
 - [x] 1단계 튜닝 (실제 약 5시간 반): 학습률 3개 × 알고리즘 6개(+A2C·PPO), 같은 튜닝 예산. + DQN 매 step vs 4 step 비교 → 매 step이 확실히 좋음 (STUDY 8-7)
-- [ ] 알고리즘별 lr·DQN 갱신 주기 확정 (사용자 확인, STUDY 11절 #28)
+- [x] DQN 갱신 주기 = 매 step (사용자 결정)
+- [ ] baseline·PPO lr 확정 (선택 기준 사용자 확인, STUDY 11절 #28) → 2단계 대기열 두 파일에 추가
+- [ ] 2단계 로컬 대기열 실행 중 (`experiments/stage2_local.txt`, 4개 알고리즘 64번, 약 29시간, 11-25 시작)
+- [ ] Colab에서 `experiments/stage2_colab.txt` 첫 실행 + 중간 push 확인
 - [ ] 2단계 핵심: 알고리즘 6 × 보상 2 × γ 0.999 × **seed 1~10**(튜닝 seed 0 제외) = 120번. 로컬만이면 약 46시간(DQN 매 step 기준) → 로컬 seed 1~8, Colab seed 9~10
 - [ ] 3단계 γ 비교 (약 18시간): 알고리즘 4 × 보상 2 × γ {0.99, 0.9999} × seed 3 = 48번
 - [ ] 4단계 추가 (약 5시간): sticky action 평가(학습 없음), (선택) Double DQN, `add` 방식, 화면+CNN(Colab GPU)

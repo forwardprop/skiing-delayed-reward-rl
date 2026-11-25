@@ -1,0 +1,26 @@
+# 2단계 핵심 실험: 알고리즘 × 보상 {original, redistribute} × γ 0.999 × seed 9~10, 200만 step.
+# lr = 1단계 튜닝 결과 (STUDY 8-7). DQN은 매 step 갱신 (2026-11-25 사용자 결정).
+# seed 0은 튜닝에 썼으므로 제외 (STUDY 11절 #25). seed 순서대로 → 도중에 멈춰도 앞쪽 seed는 모든 알고리즘이 갖춰짐.
+# REINFORCE+baseline·PPO는 lr 선택 기준이 정해지면 추가 (두 기준이 다른 lr을 고름, STUDY 11절 #28).
+# 로컬(seed 1~8)과 Colab(seed 9~10)은 서로 다른 파일 → 결과 폴더가 겹치지 않음.
+#   (Colab 노트북의 QUEUE 값)
+
+# seed 9
+--algo actor_critic --reward original --lr 3e-6 --seed 9 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 9 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 9 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 9 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 9 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 9 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 9 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 9 --total-steps 2000000
+
+# seed 10
+--algo actor_critic --reward original --lr 3e-6 --seed 10 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 10 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 10 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 10 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 10 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 10 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 10 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 10 --total-steps 2000000
