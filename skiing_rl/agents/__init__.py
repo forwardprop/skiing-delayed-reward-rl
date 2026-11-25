@@ -14,6 +14,7 @@ import inspect
 
 from skiing_rl.agents.actor_critic import ActorCritic
 from skiing_rl.agents.dqn import DQN
+from skiing_rl.agents.ppo import PPO
 from skiing_rl.agents.reinforce import Reinforce
 from skiing_rl.agents.reinforce_baseline import ReinforceBaseline
 
@@ -21,9 +22,15 @@ AGENTS = {
     "reinforce": Reinforce,
     "reinforce_baseline": ReinforceBaseline,
     "actor_critic": ActorCritic,
+    "a2c": functools.partial(PPO, a2c=True),
+    "ppo": PPO,
     "dqn": DQN,
     "double_dqn": functools.partial(DQN, double=True),
 }
+
+# 환경 여러 개를 번갈아 돌려도 되는 알고리즘 (경험 하나로 갱신 식이 완결되는 것).
+# REINFORCE 계열은 한 에피소드의 궤적이 순서대로 필요하고, Actor-Critic·DQN은 교재 그대로 환경 1개.
+MULTI_ENV_OK = {"a2c", "ppo"}
 
 
 def make_agent(name, obs_size, action_size, **kwargs):

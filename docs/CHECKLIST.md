@@ -36,7 +36,7 @@
 - [x] DQN (경험 재생 + 타깃 네트워크)
 - [x] (선택) Double DQN (`--algo double_dqn`)
 - [ ] `/code-review`
-- [ ] PPO — 최고 성능 후보 (clipped 목적 함수 + 미니배치 반복, 이점은 1-step TD 또는 Gₜ − V로, GAE 안 씀)
+- [x] PPO + A2C (`--algo ppo` / `a2c`, 같은 코드). 이점은 1-step TD, GAE·엔트로피 보너스 안 씀 (STUDY 8-6)
 
 ## 3. 가능성 테스트 → 진행 여부 결정
 - [x] RAM 입력 + 알고리즘 4개로 짧게 학습 → DQN(redistribute)이 직진을 넘음 (STUDY 8-5)

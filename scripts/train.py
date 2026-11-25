@@ -6,6 +6,7 @@
 - results/<이름>/config.json   실행 설정
 - results/<이름>/episodes.csv  학습 에피소드마다 1줄 (탐색이 섞인 행동)
 - results/<이름>/eval.csv      eval_interval step마다 탐색 없는(greedy) 정책으로 1판
+- results/<이름>/summary.json  끝까지 학습했을 때만 생김 (완료 표시)
 - runs/<이름>/init.pt, best.pt, last.pt   체크포인트 (git 제외, 영상 만들 때 사용)
   <이름> = <algo>_<reward>_g<γ>_s<seed>[_<tag>]
 
@@ -29,7 +30,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from skiing_rl.agents import AGENTS, make_agent  # noqa: E402
+from skiing_rl.agents import AGENTS, MULTI_ENV_OK, make_agent  # noqa: E402
 from skiing_rl.envs import make_env  # noqa: E402
 from skiing_rl.utils import CSVLogger, set_seed  # noqa: E402
 
@@ -58,6 +59,14 @@ def parse_args(argv=None):
     p.add_argument("--target-sync", type=int, default=10_000)
     p.add_argument("--eps-end", type=float, default=0.05)
     p.add_argument("--eps-decay-steps", type=int, default=200_000)
+    # A2C / PPO 전용
+    p.add_argument("--num-envs", type=int, default=None,
+                   help="동시에 돌릴 환경 수. 기본: a2c·ppo 8, 나머지 1 (나머지는 1만 허용)")
+    p.add_argument("--rollout", type=int, default=None,
+                   help="몇 개의 경험을 모아 갱신할지. 기본: ppo 1024, a2c 128")
+    p.add_argument("--epochs", type=int, default=4, help="PPO: 모은 경험을 몇 번 재사용할지")
+    p.add_argument("--minibatch", type=int, default=256)
+    p.add_argument("--clip", type=float, default=0.2, help="PPO clip ε")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--total-steps", type=int, default=2_000_000)
     p.add_argument("--eval-interval", type=int, default=50_000)
@@ -75,10 +84,11 @@ def run_name(args):
     return f"{name}_{args.tag}" if args.tag else name
 
 
-def make_train_env(args):
+def make_train_env(args, i=0):
+    seed = args.seed * 1000 + i  # 환경마다 다른 seed (sticky action을 꺼서 코스·동작은 같음)
     if args.reward == "original":
-        return make_env(seed=args.seed)
-    return make_env(seed=args.seed, gate_bonus=args.gate_bonus, reward_mode=args.reward)
+        return make_env(seed=seed)
+    return make_env(seed=seed, gate_bonus=args.gate_bonus, reward_mode=args.reward)
 
 
 def evaluate(agent, env):
@@ -95,6 +105,11 @@ def evaluate(agent, env):
 
 def main(argv=None):
     args = parse_args(argv)
+    if args.num_envs is None:
+        args.num_envs = 8 if args.algo in MULTI_ENV_OK else 1
+    if args.rollout is None:
+        args.rollout = 128 if args.algo == "a2c" else 1024
+    assert args.num_envs == 1 or args.algo in MULTI_ENV_OK, "환경 여러 개는 a2c·ppo만"
     torch.set_num_threads(1)  # 4개를 동시에 돌리므로 프로세스당 코어 1개
     set_seed(args.seed)
 
@@ -106,14 +121,15 @@ def main(argv=None):
     with open(os.path.join(out_dir, "config.json"), "w") as f:
         json.dump(vars(args), f, indent=2)
 
-    env = make_train_env(args)
+    envs = [make_train_env(args, i) for i in range(args.num_envs)]
     eval_env = make_env(seed=args.seed)  # 평가는 항상 원래 보상
-    agent = make_agent(args.algo, env.observation_space.shape[0], env.action_space.n,
+    agent = make_agent(args.algo, envs[0].observation_space.shape[0], envs[0].action_space.n,
                        gamma=args.gamma, lr=args.lr, hidden=tuple(args.hidden), lr_v=args.lr_v,
                        buffer_size=args.buffer_size, batch_size=args.batch_size,
                        learning_starts=args.learning_starts, train_freq=args.train_freq,
                        target_sync=args.target_sync, eps_end=args.eps_end,
-                       eps_decay_steps=args.eps_decay_steps)
+                       eps_decay_steps=args.eps_decay_steps, rollout=args.rollout,
+                       epochs=args.epochs, minibatch=args.minibatch, clip=args.clip)
 
     ep_log = CSVLogger(os.path.join(out_dir, "episodes.csv"), EPISODE_FIELDS)
     eval_log = CSVLogger(os.path.join(out_dir, "eval.csv"), EVAL_FIELDS)
@@ -143,48 +159,61 @@ def main(argv=None):
     next_eval = args.eval_interval
     recent = []
 
+    # 환경 N개를 번갈아 1 step씩 진행한다 (N=1이면 평범한 한 판씩 학습).
+    # step = 모든 환경의 step 합 → 알고리즘끼리 "환경과 상호작용한 총량"이 같아지게.
+    states = [e.reset()[0] for e in envs]
+    ep_ret_orig = [0.0] * len(envs)
+    ep_ret_train = [0.0] * len(envs)
+    ep_len = [0] * len(envs)
+    stats = defaultdict(list)  # 직전 에피소드 기록 이후의 학습 통계 (환경 N개 공통)
+
     while step < args.total_steps:
-        state, _ = env.reset()
-        ret_orig = ret_train = 0.0
-        length = 0
-        stats = defaultdict(list)
-        while True:
+        for i, env in enumerate(envs):
+            state = states[i]
             action = agent.act(state)
             next_state, r, term, trunc, info = env.step(action)
             out = agent.observe(state, action, r * args.reward_scale, next_state, term, trunc)
             for k, v in (out or {}).items():
                 stats[k].append(v)
-            ret_orig += info.get("original_reward", r)  # 재정의 래퍼가 없으면 r이 곧 원래 보상
-            ret_train += r
-            state = next_state
-            length += 1
+            ep_ret_orig[i] += info.get("original_reward", r)  # 재정의 래퍼가 없으면 r이 곧 원래 보상
+            ep_ret_train[i] += r
+            ep_len[i] += 1
             step += 1
-            if term or trunc:
-                break
-        for k, v in (agent.end_episode() or {}).items():
-            stats[k].append(v)
-        episode += 1
+            states[i] = next_state
+            if not (term or trunc):
+                continue
 
-        ep_log.log(episode=episode, step=step, **{"return": ret_orig}, train_return=ret_train,
-                   length=length, gates_passed=info["gates_passed"],
-                   missed_gates=info["missed_gates"], clock_sec=info["clock_sec"],
-                   wall_sec=round(time.time() - t0, 1),
-                   **{k: (np.mean(stats[k]) if stats[k] else "") for k in STAT_FIELDS})
+            # --- 에피소드 하나가 끝남 ---
+            for k, v in (agent.end_episode() or {}).items():
+                stats[k].append(v)
+            episode += 1
+            ep_log.log(episode=episode, step=step, **{"return": ep_ret_orig[i]},
+                       train_return=ep_ret_train[i], length=ep_len[i],
+                       gates_passed=info["gates_passed"], missed_gates=info["missed_gates"],
+                       clock_sec=info["clock_sec"], wall_sec=round(time.time() - t0, 1),
+                       **{k: (np.mean(stats[k]) if stats[k] else "") for k in STAT_FIELDS})
+            recent.append((ep_ret_orig[i], info["missed_gates"]))
+            stats = defaultdict(list)
+            states[i] = env.reset()[0]
+            ep_ret_orig[i] = ep_ret_train[i] = 0.0
+            ep_len[i] = 0
 
-        recent.append((ret_orig, info["missed_gates"]))
-        if episode % args.print_every == 0:
-            r_mean, m_mean = np.mean(recent, axis=0)
-            sps = step / (time.time() - t0)
-            print(f"ep {episode:>5}  step {step:>9,}  return {r_mean:>8.0f}  missed {m_mean:5.1f}  "
-                  f"{sps:5.0f} step/s", flush=True)
-            recent = []
-
-        if step >= next_eval:
-            run_eval()
-            next_eval += args.eval_interval
+            if episode % args.print_every == 0:
+                r_mean, m_mean = np.mean(recent, axis=0)
+                sps = step / (time.time() - t0)
+                print(f"ep {episode:>5}  step {step:>9,}  return {r_mean:>8.0f}  "
+                      f"missed {m_mean:5.1f}  {sps:5.0f} step/s", flush=True)
+                recent = []
+            if step >= next_eval:
+                run_eval()
+                next_eval += args.eval_interval
 
     if last_eval_step != step:  # 마지막 정책도 평가 (방금 평가했으면 생략)
         run_eval()
+    # 끝났다는 표시 겸 요약 (scripts/run_queue.py는 이 파일이 있으면 그 실험을 건너뜀)
+    with open(os.path.join(out_dir, "summary.json"), "w") as f:
+        json.dump({"steps": step, "episodes": episode, "best_eval": best,
+                   "wall_sec": round(time.time() - t0, 1)}, f, indent=2)
     print(f"done: {name}  {step:,} steps  {time.time() - t0:.0f}s", flush=True)
 
 
