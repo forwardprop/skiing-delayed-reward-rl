@@ -103,7 +103,12 @@ def evaluate(agent, env):
             return total, length, info
 
 
+PAUSE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "runs", "PAUSE")
+
+
 def main(argv=None):
+    if os.path.exists(PAUSE_FILE):  # 대기열 일시정지 중 (scripts/run_queue.py 설명 참고)
+        raise SystemExit(f"일시정지 중: {PAUSE_FILE} 를 지우면 다시 시작할 수 있음")
     args = parse_args(argv)
     if args.num_envs is None:
         args.num_envs = 8 if args.algo in MULTI_ENV_OK else 1

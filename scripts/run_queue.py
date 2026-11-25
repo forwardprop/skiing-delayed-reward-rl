@@ -9,6 +9,8 @@
 - 대기열 안에 같은 이름이 두 번 나오면 멈춤 (동시에 실행되면 파일이 섞임)
 - 오래 걸리는 것을 파일 앞쪽에 두면 4개가 비슷하게 끝나서 전체 시간이 짧아짐
 - 각 실험의 출력은 runs/logs/<이름>.log
+- **일시정지**: `touch runs/PAUSE` → 새 실험은 시작하지 않고, 진행 중인 실험만 끝낸 뒤 대기열이 끝남.
+  다시 하려면 `rm runs/PAUSE` 후 같은 명령을 다시 실행 (끝난 실험은 건너뜀)
 """
 import argparse
 import json
@@ -21,7 +23,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-from train import parse_args, run_name  # noqa: E402
+from train import PAUSE_FILE, parse_args, run_name  # noqa: E402
 
 
 def main():
@@ -62,6 +64,10 @@ def main():
     os.makedirs(os.path.join(ROOT, "runs", "logs"), exist_ok=True)
     running, t0 = [], time.time()
     while jobs or running:
+        if jobs and os.path.exists(PAUSE_FILE):
+            print(f"[{(time.time() - t0) / 60:6.1f} min] paused: {len(jobs)} runs left "
+                  f"(rm runs/PAUSE, then rerun this command)", flush=True)
+            jobs = []
         while jobs and len(running) < q.jobs:
             name, argv = jobs.pop(0)
             log = open(os.path.join(ROOT, "runs", "logs", f"{name}.log"), "w")
