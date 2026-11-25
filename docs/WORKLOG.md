@@ -28,7 +28,7 @@
 **다음 할 일**
 - 튜닝 재개: `rm runs/PAUSE && .venv/bin/python scripts/run_queue.py experiments/tune.txt -j 4` (남은 14개, 약 1시간 40분)
 - 튜닝 결과로 알고리즘별 lr, DQN 갱신 주기 확정 → 2단계 대기열 파일(로컬/Colab 분리) 작성
-- 결과 영상 녹화 스크립트 (체크포인트 `runs/tune/.../best.pt` 사용)
+- 결과 영상 녹화 스크립트 (체크포인트 `runs/<실험 이름>/best.pt` 사용, git 제외라 로컬에만 있음)
 
 ## 2026-11-25 (2) · 로컬
 **한 일**
