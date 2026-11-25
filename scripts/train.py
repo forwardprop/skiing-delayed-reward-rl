@@ -109,7 +109,8 @@ def main(argv=None):
         args.num_envs = 8 if args.algo in MULTI_ENV_OK else 1
     if args.rollout is None:
         args.rollout = 128 if args.algo == "a2c" else 1024
-    assert args.num_envs == 1 or args.algo in MULTI_ENV_OK, "환경 여러 개는 a2c·ppo만"
+    if args.num_envs > 1 and args.algo not in MULTI_ENV_OK:
+        raise SystemExit("환경 여러 개(--num-envs > 1)는 a2c·ppo만 가능")
     torch.set_num_threads(1)  # 4개를 동시에 돌리므로 프로세스당 코어 1개
     set_seed(args.seed)
 
@@ -161,11 +162,15 @@ def main(argv=None):
 
     # 환경 N개를 번갈아 1 step씩 진행한다 (N=1이면 평범한 한 판씩 학습).
     # step = 모든 환경의 step 합 → 알고리즘끼리 "환경과 상호작용한 총량"이 같아지게.
+    # total_steps에 도달하면 진행 중인 에피소드는 끝까지 하지 않고 버린다 (총 step을 정확히 맞추려고.
+    # 버리는 양은 최대 한 판 ≈ 4,500 step, 100만 step의 0.45%. 환경 N개면 최대 N−1 step 더 진행).
     states = [e.reset()[0] for e in envs]
     ep_ret_orig = [0.0] * len(envs)
     ep_ret_train = [0.0] * len(envs)
     ep_len = [0] * len(envs)
-    stats = defaultdict(list)  # 직전 에피소드 기록 이후의 학습 통계 (환경 N개 공통)
+    # 학습 통계는 환경마다 따로 모은다. 갱신 1번의 통계는 그때 진행 중인 모든 에피소드에 기록
+    # (PPO·A2C는 갱신 1번이 여러 환경의 경험으로 이뤄지므로)
+    stats = [defaultdict(list) for _ in envs]
 
     while step < args.total_steps:
         for i, env in enumerate(envs):
@@ -174,7 +179,8 @@ def main(argv=None):
             next_state, r, term, trunc, info = env.step(action)
             out = agent.observe(state, action, r * args.reward_scale, next_state, term, trunc)
             for k, v in (out or {}).items():
-                stats[k].append(v)
+                for st in stats:
+                    st[k].append(v)
             ep_ret_orig[i] += info.get("original_reward", r)  # 재정의 래퍼가 없으면 r이 곧 원래 보상
             ep_ret_train[i] += r
             ep_len[i] += 1
@@ -185,15 +191,15 @@ def main(argv=None):
 
             # --- 에피소드 하나가 끝남 ---
             for k, v in (agent.end_episode() or {}).items():
-                stats[k].append(v)
+                stats[i][k].append(v)
             episode += 1
             ep_log.log(episode=episode, step=step, **{"return": ep_ret_orig[i]},
                        train_return=ep_ret_train[i], length=ep_len[i],
                        gates_passed=info["gates_passed"], missed_gates=info["missed_gates"],
                        clock_sec=info["clock_sec"], wall_sec=round(time.time() - t0, 1),
-                       **{k: (np.mean(stats[k]) if stats[k] else "") for k in STAT_FIELDS})
+                       **{k: (np.mean(stats[i][k]) if stats[i][k] else "") for k in STAT_FIELDS})
             recent.append((ep_ret_orig[i], info["missed_gates"]))
-            stats = defaultdict(list)
+            stats[i] = defaultdict(list)
             states[i] = env.reset()[0]
             ep_ret_orig[i] = ep_ret_train[i] = 0.0
             ep_len[i] = 0
@@ -206,7 +212,8 @@ def main(argv=None):
                 recent = []
             if step >= next_eval:
                 run_eval()
-                next_eval += args.eval_interval
+                # 다음 평가 = 다음 eval_interval 배수 (긴 에피소드로 여러 간격을 건너뛰어도 밀리지 않게)
+                next_eval = (step // args.eval_interval + 1) * args.eval_interval
 
     if last_eval_step != step:  # 마지막 정책도 평가 (방금 평가했으면 생략)
         run_eval()

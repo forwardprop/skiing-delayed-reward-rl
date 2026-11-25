@@ -33,7 +33,8 @@ def discounted(rewards, gamma):
 def main():
     fields = ["policy", "seed", "score", "length", "missed_gates"] + \
         [f"G0_{mode}_g{g}" for mode in ("original", "redistribute") for g in GAMMAS]
-    log = CSVLogger("results/discounted_returns.csv", fields)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    log = CSVLogger(os.path.join(root, "results", "discounted_returns.csv"), fields)
     for name, policy in POLICIES.items():
         for seed in range(5 if name == "random" else 1):
             env = make_env(seed=seed, gate_bonus=500, reward_mode="redistribute")
