@@ -1,0 +1,6 @@
+{
+  "steps": 1000000,
+  "episodes": 1736,
+  "best_eval": -9013.0,
+  "wall_sec": 5956.1
+}

@@ -12,6 +12,24 @@
 -
 -->
 
+## 2026-11-25 (3) · 로컬
+**한 일**
+- A2C·PPO 구현 (`skiing_rl/agents/ppo.py`, 이점 1-step TD), 학습 루프 환경 N개 지원, 실험 대기열 `scripts/run_queue.py` (끝난 실험 건너뜀, `runs/PAUSE`로 일시정지)
+- `/code-review` 8건 중 7건 수정
+- Colab 노트북 개편: 대기열 실행 + 30분마다 중간 push(별도 clone 사용). Colab 실제 실행은 아직 미확인
+- 1단계 튜닝 19개 중 5개 완료 후 **일시정지** (사용자 요청) → `results/tune/`
+
+**결정 / 알게 된 것**
+- Actor-Critic 발전형: A2C·PPO 포함, A3C는 A2C로 대표, DDPG 제외, SAC는 시간 남으면 맨 마지막 (CLAUDE.md)
+- **DQN 매 step 갱신 lr 1e-4: −3,530, 놓친 게이트 0** (전부 통과). 4 step 갱신 lr 3e-5는 −10,021. 같은 lr의 4 step 결과가 나오면 2단계 DQN 갱신 주기 결정
+- Actor-Critic은 lr 1e-6~1e-5 모두 직진에 굳거나 못 배움
+- 실측: AC 100만 step ≈ 98분, DQN 매 step ≈ 72분, DQN 4 step ≈ 31분 (4개 동시)
+
+**다음 할 일**
+- 튜닝 재개: `rm runs/PAUSE && .venv/bin/python scripts/run_queue.py experiments/tune.txt -j 4` (남은 14개, 약 1시간 40분)
+- 튜닝 결과로 알고리즘별 lr, DQN 갱신 주기 확정 → 2단계 대기열 파일(로컬/Colab 분리) 작성
+- 결과 영상 녹화 스크립트 (체크포인트 `runs/tune/.../best.pt` 사용)
+
 ## 2026-11-25 (2) · 로컬
 **한 일**
 - 공통 학습 루프 `scripts/train.py` (episodes.csv·eval.csv·config.json, 평가는 항상 원래 점수 greedy 1판, init/best/last 체크포인트)
