@@ -16,7 +16,7 @@ ENV_ID = "ALE/Skiing-v5"
 
 
 def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
-             gate_bonus=None, reward_mode="redistribute"):
+             gate_bonus=None, reward_mode="redistribute", sticky=0.0):
     """Create a Skiing environment.
 
     obs_type: "ram" (128 bytes, small MLP, CPU friendly) or "rgb" / "grayscale"
@@ -29,13 +29,15 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
                 (+gate_bonus at the step a gate is passed, see GateBonusReward).
     reward_mode: "redistribute" (default, same objective as the original game)
                  or "add" (keeps the final penalty too, gates count double).
+    sticky: repeat_action_probability. 0 for training (default); 0.25 = ALE v5 default,
+            used only for robustness evaluation (scripts/eval_robust.py).
     """
     if video_dir is not None:
         render_mode = "rgb_array"
     env = gym.make(
         ENV_ID,
         obs_type=obs_type,
-        repeat_action_probability=0.0,
+        repeat_action_probability=sticky,
         render_mode=render_mode,
     )
     if video_dir is not None:

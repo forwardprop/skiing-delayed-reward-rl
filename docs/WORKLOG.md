@@ -12,6 +12,20 @@
 -
 -->
 
+## 2026-11-26 (6) · 로컬 (강건성 평가)
+**한 일**
+- 사용자: 오라클 크레딧 잔액은 더 신경 쓰지 말 것 (메모리 저장)
+- 노트북 1시간 추가 → 강건성 평가 `scripts/eval_robust.py` 작성(`make_env(sticky=)` 추가, 기본 0) + 튜닝 체크포인트 27개 × best·last × 조건 4개 × 20판 실행(22분) → `results/robust/tune_s0.csv`, STUDY 8-9
+
+**결정 / 알게 된 것**
+- **가장 잘한 DQN(매 step 갱신)은 sticky 25% + 시작 대기에서도 놓침 0, −3,742** → 코스를 외운 게 아니라 RAM을 보고 고치는 정책 (11절 #3 근거)
+- 덜 학습된 정책(DQN lr 3e-4, PPO β 0.05 best)은 흔들면 크게 무너짐
+- **best.pt 선택 편향**: DQN 4 step은 best가 det에선 높지만 흔들면 last보다 훨씬 약함 → 결과·영상은 last 기준, best는 참고만 (11절 #32)
+
+**다음 할 일**
+- 1차 끝나면(11-27 새벽) `scripts/analyze.py`로 2단계 분석, 서버에서 `eval_robust.py runs/*/last.pt -j 12`
+- 4단계 범위 결정(sticky 평가는 위 도구로 해결 → 남은 건 `add` 방식, Double DQN) → 사용자 확인
+
 ## 2026-11-26 (5) · 로컬 (브라우저 연결 확인, 분석 스크립트)
 **한 일**
 - Playwright MCP(브라우저 자동화, 이전 세션에서 등록) 동작 확인: 오라클 콘솔 로그인(사용자 직접) 후 결제 화면 열람. `.playwright-mcp/`는 `.gitignore`
