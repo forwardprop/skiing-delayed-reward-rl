@@ -12,6 +12,24 @@
 -
 -->
 
+## 2026-11-26 (2) · 로컬 (Oracle 서버 준비)
+**한 일**
+- 노트북 OCI CLI 설정 완료 (`~/.oci/config`, 지역 ap-tokyo-1, API 키 콘솔 등록 — fingerprint e0:58:…:94:40)
+- 네트워크: `skiing-vcn`(10.0.0.0/16) + 인터넷 게이트웨이 + `skiing-subnet`(10.0.0.0/24), 기본 보안 목록(22번만 열림)
+- 서버: **`skiing-e5` = VM.Standard.E5.Flex 6 OCPU(vCPU 12)/24GB, Ubuntu 22.04(Python 3.10, 로컬과 같음)**, 공용 IP `161.33.217.181`
+  - 접속: `ssh -i ~/.ssh/oci_skiing ubuntu@161.33.217.181` (키는 사용자 노트북에만)
+- GitHub 접근: 토큰 대신 **이 레포 전용 deploy key**(쓰기 허용, 제목 `oracle-skiing-e5`)를 서버에서 만들어 등록 → 서버에는 다른 비공개 레포 권한 없음. 서버 레포 원격은 `git@github.com:...`
+- `scripts/setup_server.sh` 실행 완료. 속도: DQN(매 step 갱신) 5,000 step 단독 10초(노트북 20초), **동시 6개 3,000 step/s, 동시 12개 3,529 step/s(합)** → `-j 12` 권장
+
+**결정 / 알게 된 것**
+- 체험 계정 실제 한도(도쿄, AD-1): E5 13코어, E4 16코어, A1 41코어 (전 항목의 E4·E5 6은 실제보다 낮게 적었던 것)
+- 새 API 키는 몇십 초 동안 일부 서비스(iaas)에서 401 → 잠깐 기다리면 해결
+- 실험이 끝나면 인스턴스 Terminate (`oci compute instance terminate --instance-id <id>`), 크레딧 기한 약 12/26
+
+**다음 할 일**
+- 사용자 확인: 2단계 대기열(lr 선택 기준, DQN 갱신 주기) → 서버용 대기열 파일(`experiments/stage2_oracle.txt`)을 만들어 tmux에서 `remote_runner.py -j 12 --label oracle` 시작
+- 필요하면 E4(16코어)·A1 인스턴스 추가
+
 ## 2026-11-26 · 클라우드
 **결정 / 알게 된 것**
 - 클라우드 무료 크레딧 비교 (동시에 돌릴 수 있는 코어 수가 핵심):
