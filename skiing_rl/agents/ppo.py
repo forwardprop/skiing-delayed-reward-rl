@@ -35,13 +35,15 @@ from skiing_rl.networks import MLP, to_tensor
 
 class PPO:
     def __init__(self, obs_size, action_size, gamma=0.999, lr=3e-4, lr_v=None, hidden=(128, 128),
-                 rollout=1024, epochs=4, minibatch=256, clip=0.2, a2c=False):
+                 rollout=1024, epochs=4, minibatch=256, clip=0.2, a2c=False, ent_coef=0.0):
         self.gamma = gamma
         self.rollout = rollout
         self.a2c = a2c
         self.epochs = 1 if a2c else epochs
         self.minibatch = rollout if a2c else minibatch
         self.clip = clip
+        # 엔트로피 보너스 β (0이면 강의 그대로). 별첨 진단용 — 수업 밖 설정 (STUDY 11절 #31)
+        self.ent_coef = ent_coef
         lr_v = lr * 2.5 if lr_v is None else lr_v  # 교재 Actor-Critic 비율
         self.pi = MLP(obs_size, action_size, hidden)
         self.v = MLP(obs_size, 1, hidden)
@@ -103,6 +105,10 @@ class PPO:
                     ratio = torch.exp(logp - logp_old[j])
                     clipped = torch.clamp(ratio, 1 - self.clip, 1 + self.clip)
                     loss_pi = -torch.min(ratio * adv[j], clipped * adv[j]).mean()
+                # 엔트로피 H = -Σ π log π (행동 3개면 0 ~ ln3 ≈ 1.10). 손실에서 β·H를 빼면
+                # 손실을 줄이는 방향이 곧 H를 키우는 방향 → 정책이 한 행동으로 굳는 걸 막음
+                entropy = -(log_probs_all.exp() * log_probs_all).sum(1).mean()
+                loss_pi = loss_pi - self.ent_coef * entropy
                 loss_v = F.mse_loss(self.v(s[j]).squeeze(1), target[j])
 
                 self.optimizer_pi.zero_grad()
@@ -114,7 +120,7 @@ class PPO:
 
                 stats["loss"].append(loss_pi.item())
                 stats["loss_v"].append(loss_v.item())
-                stats["entropy"].append(-(log_probs_all.exp() * log_probs_all).sum(1).mean().item())
+                stats["entropy"].append(entropy.item())
         self._reset_memory()
         return {k: float(np.mean(v)) for k, v in stats.items()}
 

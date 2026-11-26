@@ -51,9 +51,11 @@ def main():
             with open(os.path.join(out, "config.json")) as f:
                 saved = json.load(f)
             # 학습이 시작될 때 채워지는 기본값(num_envs, rollout)은 None과 실제 값이 다를 수 있어 비교에서 제외,
-            # 체크포인트 위치(ckpt_dir)는 결과와 무관하므로 제외
+            # 체크포인트 위치(ckpt_dir)는 결과와 무관하므로 제외.
+            # 옛 config에 없는 항목(나중에 추가한 옵션, 예: ent_coef)은 그 옵션이 생기기 전 = 기본값으로 돌았으므로
+            # saved.get(k, v)로 '같음' 처리 → 새 옵션의 기본값은 항상 옛 동작과 같게 둘 것
             diff = {k: (saved.get(k), v) for k, v in vars(a).items()
-                    if k not in ("num_envs", "rollout", "ckpt_dir") and saved.get(k) != v}
+                    if k not in ("num_envs", "rollout", "ckpt_dir") and saved.get(k, v) != v}
             if diff:
                 raise SystemExit(f"{name}: 이미 끝난 같은 이름의 실험과 설정이 다름 {diff} (--tag로 구분할 것)")
             print(f"skip (done): {name}", flush=True)

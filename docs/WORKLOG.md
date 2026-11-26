@@ -12,6 +12,22 @@
 -
 -->
 
+## 2026-11-26 (4) · 로컬 (2차 대기열 + 엔트로피 보너스)
+**한 일**
+- `experiments/oracle_2.txt` 작성 (124번): ⓪ 엔트로피 β 고르기 4번 → ④ baseline 3e-4·PPO 1e-4 2단계 × 보상 2 × seed 1~10 = 40번 → ⑤ 3단계 γ {0.99, 0.9999} × 핵심 4개(REINFORCE, baseline, AC, DQN) × 보상 2 × seed 1~5 = 80번
+- 서버에 연결: tmux `rl2`가 `rl`(1차)이 끝나길 기다렸다가 `remote_runner.py experiments/oracle_2.txt -j 12 --label oracle2` 자동 시작 (로그 `runs/logs/queue_oracle2.log`)
+  - 서버 파일은 `git checkout origin/main -- <파일>`로만 갱신 (서버 레포에서 pull하면 push-clone이 올린 results/와 충돌)
+- 엔트로피 보너스 구현 (`--ent-coef`, 기본 0 = 기존과 같음) + `run_queue.py` 설정 비교 수정(옛 config에 없는 항목은 기본값으로 봄). 짧은 시험 실행·옛 튜닝 결과 건너뛰기 확인 (STUDY 8-8, 11절 #31)
+
+**결정 / 알게 된 것**
+- β 후보 {0.01, 0.05} (사용자 확인). 고르기 = seed 0 × 100만 step 후반 20% 평균
+- 서버 실측(12개 동시, 프로세스당): AC 약 340, A2C 약 1,100, DQN 약 300, REINFORCE 약 650 step/s
+- 예상: 1차 끝 ≈ 11-26 20~21시 UTC(11-27 05~06시 KST), 2차 약 12시간 → **11-27 18시 KST 무렵**
+
+**다음 할 일**
+- 2차 시작 후 약 1시간: `results/tune/*_ent*` 4개로 β 고르기 → `oracle_3.txt` (A2C·PPO × 고른 β × seed 1~5 = 10번 + 4단계) 작성, `rl3`로 2차 뒤에 연결
+- 1차 결과가 쌓이면 2단계 중간 분석 (학습 곡선, 놓친 게이트)
+
 ## 2026-11-26 (3) · 로컬 (Oracle 1차 이어받음)
 **한 일**
 - Hermes Agent 사용 중단(사용자 결정): 이후 Oracle 실험 관리는 로컬 Claude Code가 직접 맡음

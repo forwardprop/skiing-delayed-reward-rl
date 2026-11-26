@@ -67,6 +67,8 @@ def parse_args(argv=None):
     p.add_argument("--epochs", type=int, default=4, help="PPO: 모은 경험을 몇 번 재사용할지")
     p.add_argument("--minibatch", type=int, default=256)
     p.add_argument("--clip", type=float, default=0.2, help="PPO clip ε")
+    p.add_argument("--ent-coef", type=float, default=0.0,
+                   help="a2c·ppo 엔트로피 보너스 β (기본 0 = 강의 그대로, 별첨 진단용)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--total-steps", type=int, default=2_000_000)
     p.add_argument("--eval-interval", type=int, default=50_000)
@@ -135,7 +137,8 @@ def main(argv=None):
                        learning_starts=args.learning_starts, train_freq=args.train_freq,
                        target_sync=args.target_sync, eps_end=args.eps_end,
                        eps_decay_steps=args.eps_decay_steps, rollout=args.rollout,
-                       epochs=args.epochs, minibatch=args.minibatch, clip=args.clip)
+                       epochs=args.epochs, minibatch=args.minibatch, clip=args.clip,
+                       ent_coef=args.ent_coef)
 
     ep_log = CSVLogger(os.path.join(out_dir, "episodes.csv"), EPISODE_FIELDS)
     eval_log = CSVLogger(os.path.join(out_dir, "eval.csv"), EVAL_FIELDS)
