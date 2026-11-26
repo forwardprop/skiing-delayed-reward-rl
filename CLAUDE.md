@@ -69,9 +69,16 @@
 ## 로컬 실행 환경
 - 레포 안 `.venv/` (virtualenv, git 제외): `.venv/bin/python scripts/...`. torch CPU판, gymnasium 1.4.0, ale-py 0.12.1 (`requirements.txt`에 고정).
 - 사용자 컴퓨터: CPU 4코어, RAM 18GB, GPU 없음, sudo 없음. 측정한 학습 속도(4개 동시): REINFORCE 약 690, DQN(매 step 갱신) 약 380, Actor-Critic 약 260 step/s.
-- RAM 입력 실험은 로컬이 무료 Colab(2코어)보다 빠름 → Colab은 추가 병렬 실험과 화면+CNN(GPU)용.
+- RAM 입력 실험은 로컬이 무료 Colab(2코어)보다 빠름. 11-26부터 본 실험은 Oracle 서버(아래 Colab 절 참고), 노트북은 분석·짧은 실험용.
+
+## Oracle 서버 (본 실험, 2026-11-26~, 체험 크레딧 기한 약 12/26)
+- `skiing-e5` (E5.Flex 6 OCPU = vCPU 12, 24GB, 도쿄). 접속 `ssh -i ~/.ssh/oci_skiing ubuntu@161.33.217.181` (키는 사용자 노트북에만). 관리는 로컬 Claude Code가 OCI CLI·SSH로
+- 실행: tmux 안에서 `remote_runner.py experiments/oracle_<n>.txt -j 12 --label oracle<n>` → 30분마다 push 전용 clone(`~/push-clone`)에서 results/ push. 다음 대기열은 `while tmux has-session -t <앞 세션>; do sleep 60; done; ...`로 이어 붙임
+- **서버 레포에서 `git pull` 금지** (push-clone이 올린 results/와 충돌). 코드·대기열 갱신은 `git fetch && git checkout origin/main -- <파일>`
+- 진행 확인: `tail runs/logs/queue_oracle<n>.log`. 끝나면 `runs/*/best.pt`를 노트북으로 scp한 뒤 인스턴스 Terminate
 
 ## Colab
+- **2026-11-26부터 실험은 Oracle 서버에서만** (12 vCPU, `scripts/remote_runner.py`, 결과 30분마다 자동 push — WORKLOG 11-26). **Colab은 화면+CNN처럼 GPU가 꼭 필요한 실험(4단계, 선택)에만** 쓰고, 그 경우 아래 중간 push가 실제로 되는지부터 확인.
 - `notebooks/colab_run.ipynb`: GitHub 토큰(Colab 보안 비밀 `GH_TOKEN`, 이 레포 Contents 읽기·쓰기)으로 clone → `scripts/run_queue.py`로 대기열 실행(2개 동시) → **30분마다 중간 push**(push 전용 clone에 results/ 복사해서 올림 — 학습 중인 폴더에서 pull하면 쓰는 중인 CSV 때문에 실패). 2026-11-25 개편, push 함수는 로컬 가짜 원격으로만 확인 → **Colab 실제 실행은 아직 미확인**.
 - 로컬과 Colab은 **서로 다른 대기열 파일**을 돌릴 것 (같은 실험이면 결과 폴더가 겹침). 분석은 `summary.json` 있는 폴더만.
 - 드라이브 연결은 `USE_DRIVE = True`일 때만(긴 학습의 체크포인트·영상 보관용).
