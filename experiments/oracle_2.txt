@@ -1,0 +1,144 @@
+# Oracle 2차 대기열 (2026-11-26 작성, oracle_1.txt가 끝나면 이어서 실행)
+# 순서: ④ 2단계 baseline·PPO (lr 검증으로 확정: baseline 3e-4, PPO 1e-4 — STUDY 11절 #28·#29) × 보상 2 × seed 1~10 = 40번
+#       ⑤ 3단계 γ 비교: 핵심 알고리즘 4개(REINFORCE, baseline, AC, DQN) × 보상 2 × γ {0.99, 0.9999} × seed 1~5 = 80번 (사용자 결정 D3)
+#   γ 0.999는 2단계 결과를 그대로 씀. 평가는 모두 할인 없는 원래 점수 (11절 #7)
+#   cd ~/skiing-delayed-reward-rl && tmux new -s rl2 '.venv/bin/python scripts/remote_runner.py experiments/oracle_2.txt -j 12 --label oracle'
+
+# ④ 2단계 나머지
+# seed 1
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 1 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 1 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 1 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 1 --total-steps 2000000
+# seed 2
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 2 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 2 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 2 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 2 --total-steps 2000000
+# seed 3
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 3 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 3 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 3 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 3 --total-steps 2000000
+# seed 4
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 4 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 4 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 4 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 4 --total-steps 2000000
+# seed 5
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 5 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 5 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 5 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 5 --total-steps 2000000
+# seed 6
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 6 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 6 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 6 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 6 --total-steps 2000000
+# seed 7
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 7 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 7 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 7 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 7 --total-steps 2000000
+# seed 8
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 8 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 8 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 8 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 8 --total-steps 2000000
+# seed 9
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 9 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 9 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 9 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 9 --total-steps 2000000
+# seed 10
+--algo reinforce_baseline --reward original --lr 3e-4 --seed 10 --total-steps 2000000
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --seed 10 --total-steps 2000000
+--algo ppo --reward original --lr 1e-4 --seed 10 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --seed 10 --total-steps 2000000
+
+# ⑤ 3단계 γ 비교 (seed 순서대로 → 도중에 멈춰도 앞쪽 seed는 전부 갖춰짐)
+# seed 1
+--algo reinforce --lr 3e-3 --reward original --gamma 0.99 --seed 1 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.99 --seed 1 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.99 --seed 1 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.99 --seed 1 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.99 --seed 1 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.99 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.99 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.99 --seed 1 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward original --gamma 0.9999 --seed 1 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.9999 --seed 1 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.9999 --seed 1 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.9999 --seed 1 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.9999 --seed 1 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.9999 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.9999 --seed 1 --total-steps 2000000
+# seed 2
+--algo reinforce --lr 3e-3 --reward original --gamma 0.99 --seed 2 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.99 --seed 2 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.99 --seed 2 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.99 --seed 2 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.99 --seed 2 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.99 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.99 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.99 --seed 2 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward original --gamma 0.9999 --seed 2 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.9999 --seed 2 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.9999 --seed 2 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.9999 --seed 2 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.9999 --seed 2 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.9999 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.9999 --seed 2 --total-steps 2000000
+# seed 3
+--algo reinforce --lr 3e-3 --reward original --gamma 0.99 --seed 3 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.99 --seed 3 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.99 --seed 3 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.99 --seed 3 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.99 --seed 3 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.99 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.99 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.99 --seed 3 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward original --gamma 0.9999 --seed 3 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.9999 --seed 3 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.9999 --seed 3 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.9999 --seed 3 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.9999 --seed 3 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.9999 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.9999 --seed 3 --total-steps 2000000
+# seed 4
+--algo reinforce --lr 3e-3 --reward original --gamma 0.99 --seed 4 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.99 --seed 4 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.99 --seed 4 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.99 --seed 4 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.99 --seed 4 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.99 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.99 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.99 --seed 4 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward original --gamma 0.9999 --seed 4 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.9999 --seed 4 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.9999 --seed 4 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.9999 --seed 4 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.9999 --seed 4 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.9999 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.9999 --seed 4 --total-steps 2000000
+# seed 5
+--algo reinforce --lr 3e-3 --reward original --gamma 0.99 --seed 5 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.99 --seed 5 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.99 --seed 5 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.99 --seed 5 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.99 --seed 5 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.99 --seed 5 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.99 --seed 5 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.99 --seed 5 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward original --gamma 0.9999 --seed 5 --total-steps 2000000
+--algo reinforce --lr 3e-3 --reward redistribute --gamma 0.9999 --seed 5 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward original --gamma 0.9999 --seed 5 --total-steps 2000000
+--algo reinforce_baseline --lr 3e-4 --reward redistribute --gamma 0.9999 --seed 5 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward original --gamma 0.9999 --seed 5 --total-steps 2000000
+--algo actor_critic --lr 3e-6 --reward redistribute --gamma 0.9999 --seed 5 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --seed 5 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.9999 --seed 5 --total-steps 2000000
