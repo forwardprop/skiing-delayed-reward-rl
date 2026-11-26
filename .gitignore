@@ -38,3 +38,6 @@ reference/
 # Oracle Cloud CLI 설정·API 키 (절대 커밋 금지)
 .oci/
 *.pem
+
+# Playwright MCP(브라우저 자동화) 스냅샷·콘솔 로그
+.playwright-mcp/
