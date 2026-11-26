@@ -1,0 +1,14 @@
+# Oracle 3차 대기열 (2026-11-26): (D5, 별첨) 엔트로피 보너스 본 실험 — STUDY 8-8, 11절 #31
+# β = 0.01: seed 0 × 100만 step 후반 20% 평균으로 선택 (A2C −16,440 vs 0.05 −16,816 / PPO −11,694 vs −12,047), 둘 다 0.01
+# redistribute, 200만 step, seed 1~5. β 0인 짝은 2단계 결과(a2c·ppo_redistribute_g0.999_s1~5)
+#   oracle_2가 끝나면 자동 시작: tmux rl3 → remote_runner.py experiments/oracle_3.txt -j 12 --label oracle3
+--algo a2c --reward redistribute --lr 3e-5 --ent-coef 0.01 --tag ent0.01 --seed 1 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --ent-coef 0.01 --tag ent0.01 --seed 1 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --ent-coef 0.01 --tag ent0.01 --seed 2 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --ent-coef 0.01 --tag ent0.01 --seed 2 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --ent-coef 0.01 --tag ent0.01 --seed 3 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --ent-coef 0.01 --tag ent0.01 --seed 3 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --ent-coef 0.01 --tag ent0.01 --seed 4 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --ent-coef 0.01 --tag ent0.01 --seed 4 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --ent-coef 0.01 --tag ent0.01 --seed 5 --total-steps 2000000
+--algo ppo --reward redistribute --lr 1e-4 --ent-coef 0.01 --tag ent0.01 --seed 5 --total-steps 2000000
