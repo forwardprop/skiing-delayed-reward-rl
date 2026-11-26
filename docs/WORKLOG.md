@@ -27,7 +27,12 @@
 - 실험이 끝나면 인스턴스 Terminate (`oci compute instance terminate --instance-id <id>`), 크레딧 기한 약 12/26
 
 **다음 할 일**
-- 사용자 확인: 2단계 대기열(lr 선택 기준, DQN 갱신 주기) → 서버용 대기열 파일(`experiments/stage2_oracle.txt`)을 만들어 tmux에서 `remote_runner.py -j 12 --label oracle` 시작
+- (11-26 저녁 갱신) **Oracle 1차 대기열 `oracle_1.txt` 실행 중** (서버 tmux `rl`, 10:56 UTC 시작, 30분마다 결과 자동 push). 사용자 결정: 실험은 Oracle에서만, 노트북은 다른 작업. 계획 변경은 Claude Code 추천(D1~D8) 그대로 — CHECKLIST 4절
+  - 측정: 12개 동시에서 baseline 약 1,260, PPO 약 1,080 step/s(프로세스당) → lr 검증 12번은 약 15~20분
+  - lr 검증 끝나면: 후반 20% 평균(seed 100~102)으로 baseline·PPO lr 결정 → `oracle_2.txt`(baseline·PPO 2단계 40번 + 3단계 seed 5) 작성
+  - 확인: `ssh -i ~/.ssh/oci_skiing ubuntu@161.33.217.181 'tail -3 ~/skiing-delayed-reward-rl/runs/logs/queue_oracle.log'`
+- 노트북의 11-25 미완료 seed 1 폴더 4개는 사용자 요청으로 삭제(Oracle 결과와 이름 충돌 방지)
+- (이전) 사용자 확인: 2단계 대기열(lr 선택 기준, DQN 갱신 주기) → 서버용 대기열 파일(`experiments/stage2_oracle.txt`)을 만들어 tmux에서 `remote_runner.py -j 12 --label oracle` 시작 — 완료(파일 이름은 `oracle_1.txt`)
 - 필요하면 E4(16코어)·A1 인스턴스 추가
 
 ## 2026-11-26 · 클라우드
