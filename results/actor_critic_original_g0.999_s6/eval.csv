@@ -1,0 +1,4 @@
+step,episode,return,length,gates_passed,missed_gates,clock_sec,wall_sec
+0,0,-30000.0,4507,0,20,300.0,2.4
+51118,43,-30000.0,4507,0,20,300.0,142.9
+100078,84,-30000.0,4507,0,20,300.0,280.6
