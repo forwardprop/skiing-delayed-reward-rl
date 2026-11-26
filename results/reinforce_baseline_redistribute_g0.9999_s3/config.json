@@ -1,0 +1,33 @@
+{
+  "algo": "reinforce_baseline",
+  "reward": "redistribute",
+  "gamma": 0.9999,
+  "lr": 0.0003,
+  "hidden": [
+    128,
+    128
+  ],
+  "lr_v": null,
+  "buffer_size": 100000,
+  "batch_size": 32,
+  "learning_starts": 10000,
+  "train_freq": 4,
+  "target_sync": 10000,
+  "eps_end": 0.05,
+  "eps_decay_steps": 200000,
+  "num_envs": 1,
+  "rollout": 1024,
+  "epochs": 4,
+  "minibatch": 256,
+  "clip": 0.2,
+  "ent_coef": 0.0,
+  "seed": 3,
+  "total_steps": 2000000,
+  "eval_interval": 50000,
+  "reward_scale": 0.01,
+  "gate_bonus": 500.0,
+  "tag": "",
+  "out_dir": "results",
+  "ckpt_dir": "runs",
+  "print_every": 20
+}
