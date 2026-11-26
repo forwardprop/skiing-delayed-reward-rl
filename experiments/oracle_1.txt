@@ -1,0 +1,129 @@
+# Oracle 1차 대기열 (2026-11-26 사용자 결정: 실험은 Oracle에서만, 노트북은 다른 작업용)
+# 순서: ① baseline·PPO lr 검증(짧음, 먼저 끝나야 2차 대기열을 만들 수 있음) → ② 2단계 lr 확정 4개 × seed 1~10 → ③ DQN ε 0 진단
+#   cd ~/skiing-delayed-reward-rl && tmux new -s rl '.venv/bin/python scripts/remote_runner.py experiments/oracle_1.txt -j 12 --label oracle'
+# 2차 대기열(oracle_2.txt): 검증 결과로 고른 baseline·PPO lr의 2단계 40번 + 3단계 γ 비교(seed 5) + 4단계
+
+# ① lr 검증 (STUDY 11절 #28·#29): 튜닝과 같은 조건(redistribute, 100만 step), 검증 전용 seed 100~102
+#    선택 = 3개 seed의 후반 20% 평균이 높은 lr (동점이면 작은 lr). seed 1~10은 고르는 데 쓰지 않음
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --tag lr3e-4 --seed 100 --total-steps 1000000 --out-dir results/val
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --tag lr3e-4 --seed 101 --total-steps 1000000 --out-dir results/val
+--algo reinforce_baseline --reward redistribute --lr 3e-4 --tag lr3e-4 --seed 102 --total-steps 1000000 --out-dir results/val
+--algo reinforce_baseline --reward redistribute --lr 1e-3 --tag lr1e-3 --seed 100 --total-steps 1000000 --out-dir results/val
+--algo reinforce_baseline --reward redistribute --lr 1e-3 --tag lr1e-3 --seed 101 --total-steps 1000000 --out-dir results/val
+--algo reinforce_baseline --reward redistribute --lr 1e-3 --tag lr1e-3 --seed 102 --total-steps 1000000 --out-dir results/val
+--algo ppo --reward redistribute --lr 1e-4 --tag lr1e-4 --seed 100 --total-steps 1000000 --out-dir results/val
+--algo ppo --reward redistribute --lr 1e-4 --tag lr1e-4 --seed 101 --total-steps 1000000 --out-dir results/val
+--algo ppo --reward redistribute --lr 1e-4 --tag lr1e-4 --seed 102 --total-steps 1000000 --out-dir results/val
+--algo ppo --reward redistribute --lr 1e-3 --tag lr1e-3 --seed 100 --total-steps 1000000 --out-dir results/val
+--algo ppo --reward redistribute --lr 1e-3 --tag lr1e-3 --seed 101 --total-steps 1000000 --out-dir results/val
+--algo ppo --reward redistribute --lr 1e-3 --tag lr1e-3 --seed 102 --total-steps 1000000 --out-dir results/val
+
+# ② 2단계 핵심: lr 확정 4개 × 보상 2 × γ 0.999 × seed 1~10, 200만 step (stage2_local·colab을 대신함)
+#    seed 순서대로 → 도중에 멈춰도 앞쪽 seed는 모든 알고리즘이 갖춰짐
+
+# seed 1
+--algo actor_critic --reward original --lr 3e-6 --seed 1 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 1 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 1 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 1 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 1 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 1 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 1 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 1 --total-steps 2000000
+
+# seed 2
+--algo actor_critic --reward original --lr 3e-6 --seed 2 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 2 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 2 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 2 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 2 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 2 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 2 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 2 --total-steps 2000000
+
+# seed 3
+--algo actor_critic --reward original --lr 3e-6 --seed 3 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 3 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 3 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 3 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 3 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 3 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 3 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 3 --total-steps 2000000
+
+# seed 4
+--algo actor_critic --reward original --lr 3e-6 --seed 4 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 4 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 4 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 4 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 4 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 4 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 4 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 4 --total-steps 2000000
+
+# seed 5
+--algo actor_critic --reward original --lr 3e-6 --seed 5 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 5 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 5 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 5 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 5 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 5 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 5 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 5 --total-steps 2000000
+
+# seed 6
+--algo actor_critic --reward original --lr 3e-6 --seed 6 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 6 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 6 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 6 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 6 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 6 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 6 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 6 --total-steps 2000000
+
+# seed 7
+--algo actor_critic --reward original --lr 3e-6 --seed 7 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 7 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 7 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 7 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 7 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 7 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 7 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 7 --total-steps 2000000
+
+# seed 8
+--algo actor_critic --reward original --lr 3e-6 --seed 8 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 8 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 8 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 8 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 8 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 8 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 8 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 8 --total-steps 2000000
+
+# seed 9
+--algo actor_critic --reward original --lr 3e-6 --seed 9 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 9 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 9 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 9 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 9 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 9 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 9 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 9 --total-steps 2000000
+
+# seed 10
+--algo actor_critic --reward original --lr 3e-6 --seed 10 --total-steps 2000000
+--algo actor_critic --reward redistribute --lr 3e-6 --seed 10 --total-steps 2000000
+--algo dqn --reward original --lr 1e-4 --train-freq 1 --seed 10 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --seed 10 --total-steps 2000000
+--algo reinforce --reward original --lr 3e-3 --seed 10 --total-steps 2000000
+--algo reinforce --reward redistribute --lr 3e-3 --seed 10 --total-steps 2000000
+--algo a2c --reward original --lr 3e-5 --seed 10 --total-steps 2000000
+--algo a2c --reward redistribute --lr 3e-5 --seed 10 --total-steps 2000000
+
+# ③ 진단 (STUDY 11절 #30): DQN ε 최소값 0.05 → 0. "DQN이 굳지 않는 건 ε-greedy 탐색 덕분"인지 확인. 별첨용
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --eps-end 0 --tag eps0 --seed 1 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --eps-end 0 --tag eps0 --seed 2 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --eps-end 0 --tag eps0 --seed 3 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --eps-end 0 --tag eps0 --seed 4 --total-steps 2000000
+--algo dqn --reward redistribute --lr 1e-4 --train-freq 1 --eps-end 0 --tag eps0 --seed 5 --total-steps 2000000
