@@ -34,3 +34,7 @@ reference/
 # Secrets
 .env
 *.token
+
+# Oracle Cloud CLI 설정·API 키 (절대 커밋 금지)
+.oci/
+*.pem

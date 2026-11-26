@@ -20,6 +20,11 @@
   - **Oracle Cloud 체험: $300·30일, 카드 필요.** 체험 계정 기본 한도(가용 도메인당): x86 E4 6 OCPU + E5 6 OCPU(1 OCPU = 물리 코어 1개 = vCPU 2개), ARM A1 16 OCPU, GPU는 지원 요청 필요 → **최대 약 28개 동시 실행, 셋 중 가장 좋음**
 - 추천: x86(E4·E5)부터 쓰고(설치 걱정 없음), A1은 자리가 있으면 추가. 30일 기한이라 쓰기 직전에 가입. `scripts/setup_server.sh` 사용
 - **사용자 Oracle 가입·보안 인증 완료 (11-26)** → 체험 크레딧은 약 12/26까지. 서버 접속은 Oracle Cloud Shell(브라우저 터미널)에서 SSH 키 만들어 하는 방식으로 안내. 첫 서버: VM.Standard.E5.Flex 6 OCPU / 24GB, Ubuntu
+- 아이패드 Cloud Shell은 복사·붙여넣기가 안 돼 콘솔 작업이 번거로움 → **서버 만들기·관리는 노트북 Claude Code가 OCI CLI로 하기로** (사용자 요청)
+  - 로컬 할 일: `pip install --user oci-cli`(sudo 불필요) → `oci setup config`(지역 ap-tokyo-1, API 키 생성) → 사용자가 콘솔 **프로필 → API keys → Add API key → 공개 키 붙여넣기** 후 나온 설정값(user/tenancy OCID, fingerprint) 확인
+  - 그다음 CLI로: VCN(인터넷 게이트웨이·라우트·22번 포트) → 노트북에서 만든 SSH 키로 **VM.Standard.E5.Flex 6 OCPU/24GB Ubuntu** 생성(공용 IP 포함) → SSH 접속 → `scripts/setup_server.sh` → 속도 측정 결과를 사용자에게 → 대기열 실행
+  - 아이패드에서 만들다 만 인스턴스가 있으면(Cloud Shell 키로 만든 것) 삭제하고 새로 만들 것. 실험 끝나면 인스턴스 Terminate
+  - 주의: API 키는 테넌시 전체 권한 → `~/.oci/`는 절대 커밋 금지, 사용자 컴퓨터에만
 - 계산이 늘면 할 수 있는 것(우선순위): 2단계 120번 → PG 계열 굳음(11절 #26) 원인 확인용 엔트로피 보너스 비교 + 튜닝 seed 추가(#25·#28) → 학습까지 코스 섞기(#3, 계산보다 구현 시간이 병목)
 
 ## 2026-11-25 (4) · 로컬
