@@ -51,8 +51,8 @@ DQN: **4 step마다 갱신**(Nature DQN 2015 Atari 설정, 1 step = 4프레임),
 - **(11-26 결정) 실험은 Oracle 서버(12 vCPU, `-j 12`)에서만, 노트북은 분석·다른 작업용. Colab 안 씀.** `stage2_local.txt`·`stage2_colab.txt`는 `oracle_1.txt`로 대체(참고용으로만 남김)
 - [x] lr 선택 기준 = 후반 20% 평균 (사용자 결정, Claude Code 추천 D1). 두 기준이 다른 lr을 고른 baseline·PPO만 검증 seed 100~102 × 100만 step으로 결정 (STUDY 11절 #28·#29)
 - [ ] **Oracle 1차 `experiments/oracle_1.txt` (97번, 예상 약 16~20시간)**: ① lr 검증 12번 → ② 2단계 4개 알고리즘(AC·DQN·REINFORCE·A2C) × 보상 2 × seed 1~10 = 80번 → ③ DQN ε 0 진단 × seed 1~5 (11절 #30)
-- [ ] Oracle 2차 `oracle_2.txt` (검증 끝나면 작성): baseline·PPO 2단계 40번 → 3단계 γ 비교 **seed 5**(사용자 결정 D3, 80번) → 4단계
-- [ ] (D5, 별첨) 엔트로피 보너스 진단: A2C·PPO, β 2개(seed 0으로 고르고 본 실험 seed 1~5). 구현 약 1시간 — 코드 설명 후 사용자 확인하고 추가
+- [ ] Oracle 2차 `oracle_2.txt` (검증 끝나면 작성, **lr 확정 11-26: baseline 3e-4·PPO 1e-4**): baseline·PPO 2단계 40번 → 3단계 γ 비교 **seed 5**(사용자 결정 D3, 80번) → 4단계
+- [ ] (D5, 별첨) 엔트로피 보너스 진단: A2C·PPO, β 2개(seed 0으로 고르고 본 실험 seed 1~5). 구현 약 1시간 — 코드 설명 후 사용자 확인하고 추가 — **11-26 진행 확정(사용자)**
 - [ ] (D6) 평가 전용 코스 섞기 — 11/29까지 다른 일이 끝나면
 - [ ] **실험 목록 동결 12/1** (이후는 재실행만, D8). Terminate 전에 `runs/*/best.pt` 체크포인트를 노트북으로 scp
 - [ ] 3단계 γ 비교: 알고리즘 4 × 보상 2 × γ {0.99, 0.9999} × seed 5 = 80번
