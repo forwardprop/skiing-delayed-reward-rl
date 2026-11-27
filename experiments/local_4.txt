@@ -1,0 +1,8 @@
+# 노트북 대기열 (2026-11-27): 4차(oracle_4.txt) 보강 — STUDY 8-10
+#   .venv/bin/python scripts/run_queue.py experiments/local_4.txt -j 4   (DQN 4번 동시, 약 2시간 반)
+# γ 0.99 × 동기화 1000: γ 0.99는 목표 자체가 멈춤 > 직진(G₀ −6.66 > −6.9) → 동기화를 늘려도 무너져야 함 ("목표 탓" vs "학습 속도 탓" 구분)
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.99 --target-sync 1000 --tag sync1000 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.99 --target-sync 1000 --tag sync1000 --seed 2 --total-steps 2000000
+# γ 0.9999 × 동기화 100: 범위 확장 — q_mean 속도가 더 안 빨라지면 학습률이 병목
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 100 --tag sync100 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 100 --tag sync100 --seed 2 --total-steps 2000000
