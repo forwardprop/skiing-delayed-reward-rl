@@ -1,0 +1,22 @@
+# Oracle 5차 대기열 (2026-11-27): DQN 탐색(ε) 진단 — STUDY 8-10 이어서, 11절 #34
+# 4차 결과: 동기화를 늘리면 Q값은 전파되지만 정책은 멈춤 그대로 → 탐색 문제 가설. 학습률 1e-4 등 나머지는 그대로(한 번에 하나만)
+# ε은 09강 p.34 실습 하이퍼파라미터. 기본: ε 1 → 0.05를 20만 step 동안 직선 감쇠
+#   서버: tmux rl5 (rob 끝나면 자동) → remote_runner.py experiments/oracle_5.txt -j 15 --label oracle5  (15번 동시, 약 2시간 20분)
+# A. 동기화 1000 + ε 감쇠 100만 (전파 빠름 + 탐색 오래)
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --tag sync1000_epsd1m --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --tag sync1000_epsd1m --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --tag sync1000_epsd1m --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --tag sync1000_epsd1m --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --tag sync1000_epsd1m --seed 5 --total-steps 2000000
+# B. A + ε 끝값 0.2 (끝까지 탐색 많이)
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --eps-end 0.2 --tag sync1000_epsd1m_epse0.2 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --eps-end 0.2 --tag sync1000_epsd1m_epse0.2 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --eps-end 0.2 --tag sync1000_epsd1m_epse0.2 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --eps-end 0.2 --tag sync1000_epsd1m_epse0.2 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --eps-decay-steps 1000000 --eps-end 0.2 --tag sync1000_epsd1m_epse0.2 --seed 5 --total-steps 2000000
+# C. 동기화 1만(기존) + ε 감쇠 100만 (탐색만 늘림)
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --eps-decay-steps 1000000 --tag epsd1m --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --eps-decay-steps 1000000 --tag epsd1m --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --eps-decay-steps 1000000 --tag epsd1m --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --eps-decay-steps 1000000 --tag epsd1m --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --eps-decay-steps 1000000 --tag epsd1m --seed 5 --total-steps 2000000
