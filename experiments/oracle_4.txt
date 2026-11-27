@@ -1,0 +1,32 @@
+# Oracle 4차 대기열 (2026-11-27): DQN 타깃망 동기화 주기 비교 — STUDY 8-10, 11절 #33
+# 발견: 원래 보상 γ 0.999·0.9999에서 q_mean이 동기화 1번마다 약 한 step 보상(−0.067)씩만 내려감
+#   → 200만 step / 동기화 1만 = Bellman 갱신 약 200번 = 실질 시야 약 200 step (γ와 무관)
+# 동기화 주기 = 09강 p.27~30 타깃 네트워크, p.34 실습 하이퍼파라미터(동기화 주기 20 에피소드). 기본값 1만 step의 짝은 2·3단계 결과
+#   서버: tmux rl4 → remote_runner.py experiments/oracle_4.txt -j 12 --label oracle4  (DQN 24번, 12개씩 2번 ≈ 4시간)
+# 핵심: 원래 보상 γ 0.9999 × 동기화 {250, 1000, 2500} × seed 1~5
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 250 --tag sync250 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 250 --tag sync250 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 250 --tag sync250 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 250 --tag sync250 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 250 --tag sync250 --seed 5 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --tag sync1000 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --tag sync1000 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --tag sync1000 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --tag sync1000 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 1000 --tag sync1000 --seed 5 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 2500 --tag sync2500 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 2500 --tag sync2500 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 2500 --tag sync2500 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 2500 --tag sync2500 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.9999 --target-sync 2500 --tag sync2500 --seed 5 --total-steps 2000000
+# γ 확인: 원래 보상 γ 0.999 × 동기화 1000 × seed 1~5
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.999 --target-sync 1000 --tag sync1000 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.999 --target-sync 1000 --tag sync1000 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.999 --target-sync 1000 --tag sync1000 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.999 --target-sync 1000 --tag sync1000 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward original --gamma 0.999 --target-sync 1000 --tag sync1000 --seed 5 --total-steps 2000000
+# 대조군: redistribute γ 0.999 (기본 1만에서 seed 전부 성공) × 동기화 {250, 1000} × seed 1~2 — 자주 동기화해도 망가지지 않는지
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --target-sync 250 --tag sync250 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --target-sync 250 --tag sync250 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --target-sync 1000 --tag sync1000 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --target-sync 1000 --tag sync1000 --seed 2 --total-steps 2000000
