@@ -8,8 +8,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 QUEUE=$1
-KAGGLE=~/.kaggle-cli/bin/kaggle
-USER=$(python3 -c "import json,os; print(json.load(open(os.path.expanduser('~/.kaggle/kaggle.json')))['username'])")
+KAGGLE=~/.local/bin/kaggle   # Kaggle CLI 2.x (uv tool install --python 3.12 --with six kaggle), 토큰 ~/.kaggle/access_token
+USER=$($KAGGLE config view | awk '/username/ {print $3}')
 TMP=$(mktemp -d)
 
 # 1) 코드 데이터셋
@@ -41,5 +41,5 @@ cat > "$TMP/kernel/kernel-metadata.json" <<JSON
  "enable_gpu": true, "enable_internet": true,
  "dataset_sources": ["$USER/skiing-rl-code"], "competition_sources": [], "kernel_sources": []}
 JSON
-$KAGGLE kernels push -p "$TMP/kernel"
+$KAGGLE kernels push -p "$TMP/kernel" --accelerator NvidiaTeslaT4   # T4 ×2
 rm -rf "$TMP"

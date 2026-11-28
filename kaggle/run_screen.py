@@ -41,12 +41,15 @@ def main():
     sh("nvidia-smi --query-gpu=name,memory.total --format=csv; nproc; free -g | head -2")
 
     # 3) 실험을 동시에 시작. 로그는 파일로, 진행 상황은 10분마다 마지막 줄만 출력
+    import torch
+    n_gpu = max(1, torch.cuda.device_count())  # T4 ×2면 2 → 실험을 GPU에 번갈아 배정
     procs = []
     for i, line in enumerate(RUNS):
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % n_gpu))
         log = open(os.path.join(WORK, f"train_{i}.log"), "w")
         cmd = [sys.executable, "scripts/train.py", *line.split(), "--threads", "1",
                "--out-dir", os.path.join(WORK, "results"), "--ckpt-dir", os.path.join(WORK, "runs")]
-        procs.append((subprocess.Popen(cmd, cwd=CODE, stdout=log, stderr=subprocess.STDOUT), log.name))
+        procs.append((subprocess.Popen(cmd, cwd=CODE, env=env, stdout=log, stderr=subprocess.STDOUT), log.name))
     t0 = time.time()
     while any(p.poll() is None for p, _ in procs):
         time.sleep(60)
