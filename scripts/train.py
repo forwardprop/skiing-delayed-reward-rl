@@ -75,6 +75,9 @@ def parse_args(argv=None):
                    help="프로세스당 CPU 스레드 (기본 1 = 여러 개 동시 실행용. 화면을 CPU로 돌릴 때만 늘림)")
     p.add_argument("--sticky", type=float, default=0.0,
                    help="학습 환경의 sticky action 확률 (기본 0 = 결정적). 0.25 = 무작위성 켜고 학습 (11절 #3 ③)")
+    p.add_argument("--course-shuffle", type=int, default=None,
+                   help="학습 때 판마다 다른 코스: 물체 x를 ±N 픽셀 섞음 (CourseShuffle, STUDY 8-11 ③). "
+                        "기본 None = 원래 코스 하나. 학습 중 평가(eval.csv)는 항상 원래 코스")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--total-steps", type=int, default=2_000_000)
     p.add_argument("--eval-interval", type=int, default=50_000)
@@ -94,10 +97,13 @@ def run_name(args):
 
 def make_train_env(args, i=0):
     seed = args.seed * 1000 + i  # 환경마다 다른 seed (sticky action을 끄면 코스·동작은 같음)
+    if args.course_shuffle is not None:
+        # 코스 섞기 난수가 평가 코스(eval_robust: seed 1000~1019)와 겹치지 않게 큰 수를 더함
+        seed += 1_000_000
+    kw = dict(obs_type=args.obs, seed=seed, sticky=args.sticky, course_shuffle=args.course_shuffle)
     if args.reward == "original":
-        return make_env(obs_type=args.obs, seed=seed, sticky=args.sticky)
-    return make_env(obs_type=args.obs, seed=seed, gate_bonus=args.gate_bonus, reward_mode=args.reward,
-                    sticky=args.sticky)
+        return make_env(**kw)
+    return make_env(**kw, gate_bonus=args.gate_bonus, reward_mode=args.reward)
 
 
 def obs_size(env):

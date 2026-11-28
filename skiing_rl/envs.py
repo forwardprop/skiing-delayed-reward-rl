@@ -32,8 +32,10 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
                  or "add" (keeps the final penalty too, gates count double).
     sticky: repeat_action_probability. 0 for training (default); 0.25 = ALE v5 default,
             used for robustness evaluation (scripts/eval_robust.py) and the sticky-training run.
-    course_shuffle: None = the one original course. A number = evaluation only: every object's
-            x is moved by up to ±course_shuffle pixels when it appears (CourseShuffle) → a new course.
+    course_shuffle: None = the one original course. A number: every object's x is moved by up to
+            ±course_shuffle pixels when it appears (CourseShuffle) → a new course. reset() without a
+            seed keeps the random stream going, so each episode gets a different course
+            (evaluation: scripts/eval_robust.py; training: train.py --course-shuffle, 11-28).
     """
     if video_dir is not None:
         render_mode = "rgb_array"

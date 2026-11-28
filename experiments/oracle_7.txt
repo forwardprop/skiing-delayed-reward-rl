@@ -1,0 +1,11 @@
+# 7차 (2026-11-28): 코스 섞기(±15) 켜고 학습 — DQN redistribute γ 0.999, 본 실험(2단계)과 나머지 설정 같음 (STUDY 8-11 ③)
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 5 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 6 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 7 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 8 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 9 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --course-shuffle 15 --tag shuf15 --seed 10 --total-steps 2000000
