@@ -10,6 +10,7 @@ BCD(Binary-Coded Decimal): 16진수 한 자리마다 10진수 한 자리를 담�
 예) 0x19 → "19". 그래서 10진수로 바꿀 때 (v >> 4) * 10 + (v & 0xF).
 """
 import gymnasium as gym
+import numpy as np
 
 RAM_PLAYER_X = 25
 RAM_GATES_REMAINING = 107
@@ -112,3 +113,66 @@ class GateBonusReward(gym.Wrapper):
             if missed > 0 and reward <= -penalty:
                 shaped += penalty
         return obs, shaped, terminated, truncated, info
+
+
+# 화면 물체(게이트·나무·둔덕) 슬롯: x좌표 RAM[62..69], y좌표 RAM[86..93] (docs/ram_map.md)
+RAM_OBJ_X = 62
+RAM_OBJ_Y = 86
+N_SLOTS = 8
+
+
+class CourseShuffle(gym.Wrapper):
+    """평가 전용: 물체가 화면에 새로 들어올 때마다 x좌표를 무작위로 옮겨 "처음 보는 코스"를 만든다.
+
+    Skiing은 코스가 하나뿐이라 새 맵 시험이 불가능 → 정책이 코스를 외운 것인지 확인하려고 만듦
+    (STUDY 11절 #3). 학습에는 쓰지 않는다.
+
+    RAM에서 직접 확인한 물체 슬롯 동작 (scripts/... 없이 직진 한 판 기록으로 확인, 2026-11-28)
+    - 물체 8개가 슬롯 0~7에 y 순서로 들어 있음 (슬롯 7 = 가장 늦게 들어온 = 화면 아래쪽)
+    - 맨 위 물체가 화면을 벗어나면 배열이 한 칸씩 당겨지고, 새 물체가 슬롯 7에 들어옴
+      → 슬롯 7의 y가 이전 step보다 **작아지면** 새 물체가 들어온 것
+    - 들어온 순간 그 x를 바꾸면 이후 그 물체는 바뀐 자리에 그려지고 통과 판정도 따라감
+      (11-25 시험: 시작 때 전부 +25 → 통과 판정 정상, 직진 −9,013 → −8,182)
+
+    max_shift: 물체마다 [−max_shift, +max_shift] 안에서 고른 정수만큼 옮김. 화면 밖으로 안 나가게 자름.
+    seed: 코스를 만드는 난수. 같은 seed = 같은 섞인 코스 (에피소드마다 reset(seed=)로 바꿀 수 있음)
+    SkiingInfo보다 **안쪽**(원래 환경 바로 위)에 씌워야 관측·정보가 바뀐 RAM 기준이 된다.
+    """
+
+    X_MIN, X_MAX = 8, 150  # 원래 코스에서 본 x 범위(7~159) 안쪽으로 — 화면 끝 물체가 잘리지 않게
+
+    def __init__(self, env, max_shift=30, seed=0):
+        super().__init__(env)
+        self.max_shift = max_shift
+        self.rng = np.random.default_rng(seed)
+        self._prev_last_y = None
+
+    def _ale(self):
+        return self.env.unwrapped.ale
+
+    def _move(self, slot):
+        ale = self._ale()
+        x = int(ale.getRAM()[RAM_OBJ_X + slot])
+        new_x = int(np.clip(x + self.rng.integers(-self.max_shift, self.max_shift + 1), self.X_MIN, self.X_MAX))
+        ale.setRAM(RAM_OBJ_X + slot, new_x)
+
+    def _obs(self, obs):
+        # RAM 관측이면 바꾼 뒤의 RAM을 돌려줌 (화면 관측은 다음 step부터 반영)
+        return self._ale().getRAM().copy() if self.env.unwrapped._obs_type == "ram" else obs
+
+    def reset(self, seed=None, **kwargs):
+        if seed is not None:
+            self.rng = np.random.default_rng(seed)
+        obs, info = self.env.reset(seed=seed, **kwargs)
+        for slot in range(N_SLOTS):  # 처음 화면에 있는 물체도 모두 옮김
+            self._move(slot)
+        self._prev_last_y = int(self._ale().getRAM()[RAM_OBJ_Y + N_SLOTS - 1])
+        return self._obs(obs), info
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        last_y = int(self._ale().getRAM()[RAM_OBJ_Y + N_SLOTS - 1])
+        if last_y < self._prev_last_y:  # 새 물체가 슬롯 7에 들어옴
+            self._move(N_SLOTS - 1)
+        self._prev_last_y = last_y
+        return self._obs(obs), reward, terminated, truncated, info

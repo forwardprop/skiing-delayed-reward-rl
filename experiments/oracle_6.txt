@@ -1,0 +1,6 @@
+# 6차 (2026-11-28): sticky 25% 켜고 학습 — DQN redistribute γ 0.999, 본 실험(2단계)과 나머지 설정 같음 (STUDY 8-11, 11절 #3 ③)
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --sticky 0.25 --tag sticky --seed 1 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --sticky 0.25 --tag sticky --seed 2 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --sticky 0.25 --tag sticky --seed 3 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --sticky 0.25 --tag sticky --seed 4 --total-steps 2000000
+--algo dqn --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --sticky 0.25 --tag sticky --seed 5 --total-steps 2000000

@@ -69,6 +69,8 @@ def parse_args(argv=None):
     p.add_argument("--clip", type=float, default=0.2, help="PPO clip ε")
     p.add_argument("--ent-coef", type=float, default=0.0,
                    help="a2c·ppo 엔트로피 보너스 β (기본 0 = 강의 그대로, 별첨 진단용)")
+    p.add_argument("--sticky", type=float, default=0.0,
+                   help="학습 환경의 sticky action 확률 (기본 0 = 결정적). 0.25 = 무작위성 켜고 학습 (11절 #3 ③)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--total-steps", type=int, default=2_000_000)
     p.add_argument("--eval-interval", type=int, default=50_000)
@@ -87,10 +89,10 @@ def run_name(args):
 
 
 def make_train_env(args, i=0):
-    seed = args.seed * 1000 + i  # 환경마다 다른 seed (sticky action을 꺼서 코스·동작은 같음)
+    seed = args.seed * 1000 + i  # 환경마다 다른 seed (sticky action을 끄면 코스·동작은 같음)
     if args.reward == "original":
-        return make_env(seed=seed)
-    return make_env(seed=seed, gate_bonus=args.gate_bonus, reward_mode=args.reward)
+        return make_env(seed=seed, sticky=args.sticky)
+    return make_env(seed=seed, gate_bonus=args.gate_bonus, reward_mode=args.reward, sticky=args.sticky)
 
 
 def evaluate(agent, env):

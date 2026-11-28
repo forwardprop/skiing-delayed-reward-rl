@@ -8,7 +8,7 @@ Skiing facts used throughout the project (checked with ale-py 0.12):
 import gymnasium as gym
 import ale_py
 
-from skiing_rl.wrappers import GateBonusReward, SkiingInfo
+from skiing_rl.wrappers import CourseShuffle, GateBonusReward, SkiingInfo
 
 gym.register_envs(ale_py)
 
@@ -16,7 +16,8 @@ ENV_ID = "ALE/Skiing-v5"
 
 
 def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
-             gate_bonus=None, reward_mode="redistribute", sticky=0.0):
+             gate_bonus=None, reward_mode="redistribute", sticky=0.0,
+             course_shuffle=None):
     """Create a Skiing environment.
 
     obs_type: "ram" (128 bytes, small MLP, CPU friendly) or "rgb" / "grayscale"
@@ -30,7 +31,9 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
     reward_mode: "redistribute" (default, same objective as the original game)
                  or "add" (keeps the final penalty too, gates count double).
     sticky: repeat_action_probability. 0 for training (default); 0.25 = ALE v5 default,
-            used only for robustness evaluation (scripts/eval_robust.py).
+            used for robustness evaluation (scripts/eval_robust.py) and the sticky-training run.
+    course_shuffle: None = the one original course. A number = evaluation only: every object's
+            x is moved by up to ±course_shuffle pixels when it appears (CourseShuffle) → a new course.
     """
     if video_dir is not None:
         render_mode = "rgb_array"
@@ -42,6 +45,8 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
     )
     if video_dir is not None:
         env = gym.wrappers.RecordVideo(env, video_dir, episode_trigger=lambda ep: True)
+    if course_shuffle is not None:
+        env = CourseShuffle(env, max_shift=course_shuffle, seed=seed or 0)  # SkiingInfo보다 안쪽
     env = SkiingInfo(env)
     if gate_bonus is not None:
         env = GateBonusReward(env, gate_bonus=gate_bonus, mode=reward_mode)

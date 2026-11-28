@@ -13,6 +13,8 @@
 - sticky   : sticky action 25% — 매 step 25% 확률로 에이전트 행동 대신 직전 행동이 실행됨 (ALE v5 기본값)
 - noop     : 시작 전에 0~30 step 동안 NOOP(직진) → 같은 코스를 다른 위치·타이밍에서 시작
 - both     : sticky + noop
+- shuffle15, shuffle30 : **처음 보는 코스** — 물체(게이트·나무)가 나타날 때마다 x를 ±15 / ±30 픽셀 안에서
+             무작위로 옮김 (CourseShuffle, 2026-11-28 추가). 판마다 다른 코스, 모든 체크포인트가 같은 20개 코스
 기준선: 직진(항상 NOOP)은 sticky·noop에 영향을 거의 안 받음 → 외운 정책이 흔들리면 직진(−9,013)보다 아래로 떨어짐
 
 출력: CSV (체크포인트 × 조건마다 1줄: 평균 ± 표준편차, 놓친 게이트, 시간 초과 비율)
@@ -32,11 +34,13 @@ from skiing_rl.envs import make_env  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from record_video import load_agent  # noqa: E402  (체크포인트 → 에이전트, 영상 녹화와 같은 함수)
 
-CONDITIONS = {  # 이름: (sticky 확률, 시작 전 NOOP 최대 step 수)
-    "det": (0.0, 0),
-    "sticky": (0.25, 0),
-    "noop": (0.0, 30),
-    "both": (0.25, 30),
+CONDITIONS = {  # 이름: (sticky 확률, 시작 전 NOOP 최대 step 수, 코스 섞기 폭 — None이면 원래 코스)
+    "det": (0.0, 0, None),
+    "sticky": (0.25, 0, None),
+    "noop": (0.0, 30, None),
+    "both": (0.25, 30, None),
+    "shuffle15": (0.0, 0, 15),
+    "shuffle30": (0.0, 0, 30),
 }
 NOOP = 0
 TIMEOUT = -30000  # 시간 초과(4,507 step)로 끝난 판의 점수
@@ -44,7 +48,7 @@ TIMEOUT = -30000  # 시간 초과(4,507 step)로 끝난 판의 점수
 
 def play(agent, env, seed, max_noop, rng):
     """한 판. agent=None이면 직진(항상 NOOP) 기준선."""
-    state, _ = env.reset(seed=seed)
+    state, _ = env.reset(seed=seed)  # 코스 섞기면 이 seed가 코스를 정함
     total, info = 0.0, {}
     for _ in range(rng.integers(0, max_noop + 1) if max_noop else 0):  # 시작 전 무작위 대기
         state, r, term, trunc, info = env.step(NOOP)
@@ -61,8 +65,8 @@ def evaluate(task):
     """(체크포인트 경로 또는 'straight', 조건 이름, 판 수) → 결과 dict. 프로세스 하나에서 실행."""
     ckpt_path, cond, episodes = task
     torch.set_num_threads(1)  # 프로세스 여러 개를 동시에 돌리므로 각자 코어 1개만
-    sticky, max_noop = CONDITIONS[cond]
-    env = make_env(sticky=sticky)  # 원래 보상 (보상 재정의 없음)
+    sticky, max_noop, shuffle = CONDITIONS[cond]
+    env = make_env(sticky=sticky, course_shuffle=shuffle)  # 원래 보상 (보상 재정의 없음)
     if ckpt_path == "straight":
         agent, name, step = None, "straight", 0
     else:
@@ -88,7 +92,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("ckpts", nargs="+", help="runs/<실험 이름>/best.pt 등")
     p.add_argument("--episodes", type=int, default=20, help="흔드는 조건마다 몇 판")
-    p.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
+    p.add_argument("--conditions", nargs="+", default=["det", "sticky", "noop", "both"], choices=list(CONDITIONS))
     p.add_argument("-j", "--jobs", type=int, default=4)
     p.add_argument("--out", default="results/robust/robust.csv")
     a = p.parse_args()
