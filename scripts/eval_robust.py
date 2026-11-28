@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from skiing_rl.envs import make_env  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from record_video import load_agent  # noqa: E402  (체크포인트 → 에이전트, 영상 녹화와 같은 함수)
+from record_video import ckpt_obs_type, load_agent  # noqa: E402  (체크포인트 → 에이전트, 영상 녹화와 같은 함수)
 
 CONDITIONS = {  # 이름: (sticky 확률, 시작 전 NOOP 최대 step 수, 코스 섞기 폭 — None이면 원래 코스)
     "det": (0.0, 0, None),
@@ -66,7 +66,8 @@ def evaluate(task):
     ckpt_path, cond, episodes = task
     torch.set_num_threads(1)  # 프로세스 여러 개를 동시에 돌리므로 각자 코어 1개만
     sticky, max_noop, shuffle = CONDITIONS[cond]
-    env = make_env(sticky=sticky, course_shuffle=shuffle)  # 원래 보상 (보상 재정의 없음)
+    obs_type = "ram" if ckpt_path == "straight" else ckpt_obs_type(ckpt_path)
+    env = make_env(obs_type=obs_type, sticky=sticky, course_shuffle=shuffle)  # 원래 보상 (보상 재정의 없음)
     if ckpt_path == "straight":
         agent, name, step = None, "straight", 0
     else:

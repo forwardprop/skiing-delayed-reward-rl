@@ -13,6 +13,7 @@
 - ε: 1.0 → 0.05로 처음 eps_decay_steps 동안 선형 감소 (교재는 고정 0.1. 처음엔 Q가 엉망이라 탐색 위주로)
 - 손실: Huber(smooth L1). 교재는 MSE. 원래 보상에서는 마지막 step 보상이 최대 −100(축소 후)이라
   MSE면 그 하나의 경사가 매우 커진다 → Nature DQN의 "오차 클리핑"과 같은 Huber 사용
+- 화면 입력(obs_size가 (4, 105, 80) 같은 튜플)이면 MLP 대신 CNN, GPU가 있으면 GPU 사용 (2026-11-28, 별첨 실험)
 - double=True면 Double DQN(09강 개념): 다음 행동은 Q망으로 고르고, 그 가치는 타깃망으로 평가 → 과대평가 완화
 """
 import copy
@@ -22,17 +23,19 @@ import torch
 import torch.nn.functional as F
 import torch.optim as optim
 
-from skiing_rl.networks import MLP, to_tensor
+from skiing_rl.networks import CNN, MLP, to_tensor
 
 
 class ReplayBuffer:
     """교재 ReplayBuffer(deque)와 같은 역할. 미리 만든 numpy 배열에 돌아가며 덮어써서 더 빠르고 메모리가 적다.
-    상태는 uint8 그대로 저장 (10만 개 × 128바이트 × 2 ≈ 25MB)."""
+    상태는 uint8 그대로 저장 (RAM: 10만 개 × 128바이트 × 2 ≈ 25MB, 화면: 10만 × 4×105×80 × 2 ≈ 6.7GB)."""
 
-    def __init__(self, capacity, obs_size):
+    def __init__(self, capacity, obs_shape, device="cpu"):
         self.capacity = capacity
-        self.states = np.zeros((capacity, obs_size), dtype=np.uint8)
-        self.next_states = np.zeros((capacity, obs_size), dtype=np.uint8)
+        self.device = device
+        obs_shape = tuple(np.atleast_1d(obs_shape))  # 128 → (128,), (4,105,80)는 그대로
+        self.states = np.zeros((capacity, *obs_shape), dtype=np.uint8)
+        self.next_states = np.zeros((capacity, *obs_shape), dtype=np.uint8)
         self.actions = np.zeros(capacity, dtype=np.int64)
         self.rewards = np.zeros(capacity, dtype=np.float32)
         self.dones = np.zeros(capacity, dtype=np.float32)  # terminated만 (truncated는 0)
@@ -49,9 +52,10 @@ class ReplayBuffer:
 
     def sample(self, batch_size):
         j = np.random.randint(0, self.size, size=batch_size)
-        return (to_tensor(self.states[j]), torch.as_tensor(self.actions[j]),
-                torch.as_tensor(self.rewards[j]), to_tensor(self.next_states[j]),
-                torch.as_tensor(self.dones[j]))
+        d = self.device
+        return (to_tensor(self.states[j], d), torch.as_tensor(self.actions[j], device=d),
+                torch.as_tensor(self.rewards[j], device=d), to_tensor(self.next_states[j], d),
+                torch.as_tensor(self.dones[j], device=d))
 
 
 class DQN:
@@ -68,10 +72,14 @@ class DQN:
         self.eps_start, self.eps_end, self.eps_decay_steps = eps_start, eps_end, eps_decay_steps
         self.double = double
 
-        self.qnet = MLP(obs_size, action_size, hidden)
+        image = np.ndim(obs_size) == 1 and len(obs_size) == 3  # (채널, 높이, 너비) = 화면 입력
+        # 화면(CNN)은 GPU가 있으면 GPU로. RAM(MLP)은 작아서 CPU가 더 빠름 → 기존 실험과 똑같이 CPU
+        self.device = "cuda" if image and torch.cuda.is_available() else "cpu"
+        net = CNN(obs_size, action_size) if image else MLP(obs_size, action_size, hidden)
+        self.qnet = net.to(self.device)
         self.qnet_target = copy.deepcopy(self.qnet)
         self.optimizer = optim.Adam(self.qnet.parameters(), lr=lr)
-        self.buffer = ReplayBuffer(buffer_size, obs_size)
+        self.buffer = ReplayBuffer(buffer_size, obs_size, self.device)
         self.steps = 0  # 지금까지 환경 step 수 (ε 스케줄·갱신 주기에 사용)
 
     @property
@@ -87,7 +95,7 @@ class DQN:
 
     @torch.no_grad()
     def greedy(self, state):
-        return self.qnet(to_tensor(state))[0].argmax().item()
+        return self.qnet(to_tensor(state, self.device))[0].argmax().item()
 
     def observe(self, state, action, reward, next_state, terminated, truncated):
         self.buffer.add(state, action, reward, next_state, float(terminated))
@@ -120,7 +128,7 @@ class DQN:
         return None
 
     def state_dict(self):
-        return {"qnet": self.qnet.state_dict()}
+        return {"qnet": {k: v.cpu() for k, v in self.qnet.state_dict().items()}}  # GPU에서 학습해도 CPU로 저장
 
     def load_state_dict(self, d):
         self.qnet.load_state_dict(d["qnet"])

@@ -176,3 +176,21 @@ class CourseShuffle(gym.Wrapper):
             self._move(N_SLOTS - 1)
         self._prev_last_y = last_y
         return self._obs(obs), reward, terminated, truncated, info
+
+
+class ScreenPreprocess(gym.ObservationWrapper):
+    """화면 입력 전처리 (CNN DQN용): 흑백 210×160 → 2×2 칸 평균으로 105×80.
+
+    - 평균을 쓰는 이유: 깃발이 폭 1~2픽셀이라 한 칸씩 건너뛰어 줄이면 사라질 수 있음. 평균이면 흐려질 뿐 남음
+    - 위쪽 숫자(남은 게이트 수, 시간)도 그대로 둠 — 상태의 일부
+    - 4프레임 쌓기는 envs.make_env에서 FrameStackObservation으로 (움직임을 보려고)
+    """
+
+    def __init__(self, env):
+        super().__init__(env)
+        h, w = env.observation_space.shape
+        self.observation_space = gym.spaces.Box(0, 255, (h // 2, w // 2), np.uint8)
+
+    def observation(self, obs):
+        h, w = obs.shape
+        return obs.reshape(h // 2, 2, w // 2, 2).mean(axis=(1, 3)).astype(np.uint8)

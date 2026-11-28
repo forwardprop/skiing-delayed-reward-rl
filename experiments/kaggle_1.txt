@@ -1,0 +1,5 @@
+# Kaggle 본 실행 (2026-11-28): 화면+CNN DQN, RAM 본 실험(2단계 DQN redistribute)과 나머지 설정 같음 (STUDY 8-12)
+# 총 step은 kaggle_0 속도를 보고 세션 한도(12시간) 안에 들어가게 정함
+--algo dqn --obs screen --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --tag screen --seed 1 --total-steps 2000000
+--algo dqn --obs screen --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --tag screen --seed 2 --total-steps 2000000
+--algo dqn --obs screen --lr 1e-4 --train-freq 1 --reward redistribute --gamma 0.999 --tag screen --seed 3 --total-steps 2000000

@@ -18,13 +18,20 @@ from skiing_rl.agents import make_agent  # noqa: E402
 from skiing_rl.envs import make_env  # noqa: E402
 
 
+def ckpt_obs_type(ckpt_path):
+    """체크포인트가 RAM으로 학습했는지 화면으로 학습했는지 (--obs가 없던 옛 체크포인트는 RAM)."""
+    return torch.load(ckpt_path, map_location="cpu", weights_only=False)["config"].get("obs", "ram")
+
+
 def load_agent(ckpt_path, env):
     """체크포인트(train.py의 save)에서 설정을 읽어 같은 구조의 에이전트를 만들고 가중치를 넣는다."""
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     c = ckpt["config"]
     keys = ("gamma", "lr", "lr_v", "buffer_size", "batch_size", "learning_starts", "train_freq",
             "target_sync", "eps_end", "eps_decay_steps", "rollout", "epochs", "minibatch", "clip")
-    agent = make_agent(c["algo"], env.observation_space.shape[0], env.action_space.n,
+    shape = env.observation_space.shape
+    obs_size = shape[0] if len(shape) == 1 else tuple(shape)  # RAM 128 / 화면 (4, 105, 80)
+    agent = make_agent(c["algo"], obs_size, env.action_space.n,
                        hidden=tuple(c["hidden"]), **{k: c[k] for k in keys if k in c})
     agent.load_state_dict(ckpt["agent"])
     return agent, ckpt
@@ -41,7 +48,7 @@ def main():
     out = args.out or os.path.join("videos", f"{run}_{tag}{'_sample' if args.sample else ''}")
     # 원래 보상, sticky action 끔 (평가와 같은 조건). make_env(seed=...)는 안에서 reset을 한 번 더 해서
     # 빈 영상이 하나 더 생기므로, seed는 아래 reset에서 직접 준다
-    env = make_env(video_dir=out)
+    env = make_env(obs_type=ckpt_obs_type(args.ckpt), video_dir=out)
     agent, ckpt = load_agent(args.ckpt, env)
 
     state, _ = env.reset(seed=0)

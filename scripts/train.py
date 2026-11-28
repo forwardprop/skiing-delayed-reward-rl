@@ -69,6 +69,10 @@ def parse_args(argv=None):
     p.add_argument("--clip", type=float, default=0.2, help="PPO clip ε")
     p.add_argument("--ent-coef", type=float, default=0.0,
                    help="a2c·ppo 엔트로피 보너스 β (기본 0 = 강의 그대로, 별첨 진단용)")
+    p.add_argument("--obs", choices=["ram", "screen"], default="ram",
+                   help="관측: RAM 128바이트(기본) 또는 화면 4×105×80 (CNN, dqn만, GPU 권장)")
+    p.add_argument("--threads", type=int, default=1,
+                   help="프로세스당 CPU 스레드 (기본 1 = 여러 개 동시 실행용. 화면을 CPU로 돌릴 때만 늘림)")
     p.add_argument("--sticky", type=float, default=0.0,
                    help="학습 환경의 sticky action 확률 (기본 0 = 결정적). 0.25 = 무작위성 켜고 학습 (11절 #3 ③)")
     p.add_argument("--seed", type=int, default=0)
@@ -91,8 +95,15 @@ def run_name(args):
 def make_train_env(args, i=0):
     seed = args.seed * 1000 + i  # 환경마다 다른 seed (sticky action을 끄면 코스·동작은 같음)
     if args.reward == "original":
-        return make_env(seed=seed, sticky=args.sticky)
-    return make_env(seed=seed, gate_bonus=args.gate_bonus, reward_mode=args.reward, sticky=args.sticky)
+        return make_env(obs_type=args.obs, seed=seed, sticky=args.sticky)
+    return make_env(obs_type=args.obs, seed=seed, gate_bonus=args.gate_bonus, reward_mode=args.reward,
+                    sticky=args.sticky)
+
+
+def obs_size(env):
+    """신경망 입력 크기: RAM이면 128 (정수), 화면이면 (4, 105, 80) (튜플 → DQN이 CNN을 씀)."""
+    shape = env.observation_space.shape
+    return shape[0] if len(shape) == 1 else tuple(shape)
 
 
 def evaluate(agent, env):
@@ -120,7 +131,9 @@ def main(argv=None):
         args.rollout = 128 if args.algo == "a2c" else 1024
     if args.num_envs > 1 and args.algo not in MULTI_ENV_OK:
         raise SystemExit("환경 여러 개(--num-envs > 1)는 a2c·ppo만 가능")
-    torch.set_num_threads(1)  # 4개를 동시에 돌리므로 프로세스당 코어 1개
+    if args.obs == "screen" and args.algo not in ("dqn", "double_dqn"):
+        raise SystemExit("화면 입력(--obs screen)은 dqn만 구현")
+    torch.set_num_threads(args.threads)  # 여러 개를 동시에 돌리므로 기본은 프로세스당 코어 1개
     set_seed(args.seed)
 
     name = run_name(args)
@@ -132,8 +145,8 @@ def main(argv=None):
         json.dump(vars(args), f, indent=2)
 
     envs = [make_train_env(args, i) for i in range(args.num_envs)]
-    eval_env = make_env(seed=args.seed)  # 평가는 항상 원래 보상
-    agent = make_agent(args.algo, envs[0].observation_space.shape[0], envs[0].action_space.n,
+    eval_env = make_env(obs_type=args.obs, seed=args.seed)  # 평가는 항상 원래 보상
+    agent = make_agent(args.algo, obs_size(envs[0]), envs[0].action_space.n,
                        gamma=args.gamma, lr=args.lr, hidden=tuple(args.hidden), lr_v=args.lr_v,
                        buffer_size=args.buffer_size, batch_size=args.batch_size,
                        learning_starts=args.learning_starts, train_freq=args.train_freq,

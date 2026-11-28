@@ -8,7 +8,7 @@ Skiing facts used throughout the project (checked with ale-py 0.12):
 import gymnasium as gym
 import ale_py
 
-from skiing_rl.wrappers import CourseShuffle, GateBonusReward, SkiingInfo
+from skiing_rl.wrappers import CourseShuffle, GateBonusReward, ScreenPreprocess, SkiingInfo
 
 gym.register_envs(ale_py)
 
@@ -20,8 +20,8 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
              course_shuffle=None):
     """Create a Skiing environment.
 
-    obs_type: "ram" (128 bytes, small MLP, CPU friendly) or "rgb" / "grayscale"
-              (screen image, CNN, GPU recommended).
+    obs_type: "ram" (128 bytes, small MLP, CPU friendly), "screen" (grayscale 105×80,
+              4 frames stacked → (4, 105, 80), CNN DQN, GPU recommended) or raw "rgb" / "grayscale".
     repeat_action_probability=0 turns off sticky actions so every episode
     runs on the same course with deterministic dynamics.
 
@@ -37,9 +37,10 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
     """
     if video_dir is not None:
         render_mode = "rgb_array"
+    screen = obs_type == "screen"
     env = gym.make(
         ENV_ID,
-        obs_type=obs_type,
+        obs_type="grayscale" if screen else obs_type,
         repeat_action_probability=sticky,
         render_mode=render_mode,
     )
@@ -47,6 +48,8 @@ def make_env(obs_type="ram", seed=None, render_mode=None, video_dir=None,
         env = gym.wrappers.RecordVideo(env, video_dir, episode_trigger=lambda ep: True)
     if course_shuffle is not None:
         env = CourseShuffle(env, max_shift=course_shuffle, seed=seed or 0)  # SkiingInfo보다 안쪽
+    if screen:
+        env = gym.wrappers.FrameStackObservation(ScreenPreprocess(env), 4)  # (4, 105, 80)
     env = SkiingInfo(env)
     if gate_bonus is not None:
         env = GateBonusReward(env, gate_bonus=gate_bonus, mode=reward_mode)

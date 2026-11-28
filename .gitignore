@@ -42,3 +42,4 @@ reference/
 
 # Playwright MCP(브라우저 자동화) 스냅샷·콘솔 로그
 .playwright-mcp/
+kaggle_out/
