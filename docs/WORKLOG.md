@@ -12,6 +12,22 @@
 -
 -->
 
+## 2026-11-28 · 로컬 (추가 실험 4개: 코스 섞기 평가, sticky 학습, 코스 섞기 학습, 화면+CNN)
+**한 일**
+- `CourseShuffle` 래퍼(`skiing_rl/wrappers.py`): 물체가 화면에 들어올 때 RAM x좌표를 ±N 섞어 새 코스. `eval_robust.py`에 shuffle15·shuffle30 조건, `train.py --course-shuffle`
+- 서버 6차 `oracle_6.txt`(sticky 25% 켜고 학습, DQN seed 1~5, 50분), 7차 `oracle_7.txt`(코스 ±15 섞어 학습, DQN seed 1~10, 68분) → `results/robust/{main_shuffle,sticky_train,shuffle_train}.csv`
+- 화면+CNN DQN: `networks.CNN`, `ScreenPreprocess`, `--obs screen`. **Kaggle 무료 GPU**(T4, 사용자가 가입·토큰만, CLI로 자동 실행: `kaggle/push.sh <대기열>`, 코드는 비공개 데이터셋) `experiments/kaggle_1.txt` seed 1~3, 4~5시간 → `results/*_screen/`, `results/robust/screen*.csv`
+- 서버 체크포인트 전부(282개) 노트북 `runs_server/`로 백업, 화면 체크포인트도 `runs_server/*_screen/`
+**결정 / 알게 된 것** (자세히 STUDY 8-11, 8-12)
+- 원래 코스 하나로 학습한 DQN: 타이밍 흔들기엔 강하지만 새 코스에서 놓침 0.1 → 5.4(±15) → 코스 배치에 맞춰짐
+- sticky 켜고 학습: 안 고쳐짐. seed 5의 갇힘은 ε 0.05 평가로 일부 풀림(85% → 25%)
+- **코스 섞어 학습: 새 코스 놓침 0.2(±15), 1.3(±30), sticky 시간 초과 0%, 원래 코스 점수도 그대로** → 일반화는 데이터 다양성이 좌우 (11절 #3 ✅)
+- 화면+CNN: RAM과 같은 속도·최고 점수 → RAM은 반칙 아님(11절 #4 ✅). 단 후반 불안정, 새 코스는 더 나쁨
+- 사용자: Oracle은 Terminate하지 않고 **발표 때까지 보험으로 유지**(재실행용). 실험은 이걸로 끝, 발표가 복잡해지지 않게
+**다음 할 일 (11-29~)**
+- `analyze.py`로 최종 표·학습 곡선, 결과 동영상(`record_video.py`, last.pt), PPT 뼈대
+- 발표 후 Oracle Terminate(사용자 확인)
+
 ## 2026-11-27 (2) · 로컬 (실험 검토 → DQN 동기화 주기 대기열)
 **한 일**
 - `analyze.py` 전체 실행 → `results/analysis/` 커밋 (2·3단계 + 별첨 31개 설정)

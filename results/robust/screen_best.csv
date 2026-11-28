@@ -1,0 +1,17 @@
+run,step,condition,episodes,mean,std,min,max,missed,timeout_rate
+straight,0,det,1,-9013,0,-9013,-9013,11.0,0.0
+straight,0,sticky,20,-9013,0,-9013,-9013,11.0,0.0
+straight,0,shuffle15,20,-9317,1869,-12837,-6005,10.2,0.0
+straight,0,shuffle30,20,-10571,1012,-12675,-8844,12.4,0.0
+dqn_redistribute_g0.999_s1_screen/best,1600315,det,1,-3563,0,-3563,-3563,0.0,0.0
+dqn_redistribute_g0.999_s1_screen/best,1600315,sticky,20,-6299,7901,-30000,-3563,0.0,0.1
+dqn_redistribute_g0.999_s1_screen/best,1600315,shuffle15,20,-23346,10272,-30000,-4664,11.0,0.7
+dqn_redistribute_g0.999_s1_screen/best,1600315,shuffle30,20,-24860,8920,-30000,-8045,14.4,0.75
+dqn_redistribute_g0.999_s2_screen/best,1400579,det,1,-3466,0,-3466,-3466,0.0,0.0
+dqn_redistribute_g0.999_s2_screen/best,1400579,sticky,20,-4862,5768,-30000,-3423,0.1,0.05
+dqn_redistribute_g0.999_s2_screen/best,1400579,shuffle15,20,-25256,9496,-30000,-5656,11.3,0.8
+dqn_redistribute_g0.999_s2_screen/best,1400579,shuffle30,20,-30000,0,-30000,-30000,16.5,1.0
+dqn_redistribute_g0.999_s3_screen/best,1050032,det,1,-3618,0,-3618,-3618,0.0,0.0
+dqn_redistribute_g0.999_s3_screen/best,1050032,sticky,20,-3607,104,-3901,-3503,0.0,0.0
+dqn_redistribute_g0.999_s3_screen/best,1050032,shuffle15,20,-24460,9597,-30000,-7545,13.3,0.75
+dqn_redistribute_g0.999_s3_screen/best,1050032,shuffle30,20,-24257,8883,-30000,-7685,15.0,0.7
