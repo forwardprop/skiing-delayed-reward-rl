@@ -75,7 +75,7 @@ DQN: **4 step마다 갱신**(Nature DQN 2015 Atari 설정, 1 step = 4프레임),
 - [ ] 실험 전에 가설과 "반대로 나오면" 해석을 STUDY에 적기 (11절 #6)
 
 ## 5. 결과 정리
-- [ ] 학습 곡선 그래프 (알고리즘별, γ별) — `scripts/analyze.py` 작성(11-26): seed 묶어 `results/analysis/table.csv` + `curve_g<γ>.png`. 튜닝 표(STUDY 8-7)와 값 일치 확인
+- [x] 학습 곡선 그래프 (알고리즘별, γ별) — `scripts/analyze.py` 작성(11-26), 4~7차 포함 최종본 11-29: seed 묶어 `results/analysis/table.csv` + `curve_g<γ>.png`. 튜닝 표(STUDY 8-7)와 값 일치 확인
 - [ ] 결과 표: 최종 점수, 놓친 게이트 수, 무작위 대비
 - [ ] 결과 동영상: 학습 초기 vs 최종
 - [ ] 분석: 지연 보상에서 MC vs TD 차이 해석
