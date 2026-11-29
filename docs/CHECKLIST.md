@@ -92,6 +92,6 @@ DQN: **4 step마다 갱신**(Nature DQN 2015 Atari 설정, 1 step = 4프레임),
 - [ ] 발표 연습
 
 ## 7. 포트폴리오 (채점 후)
-- [ ] README 완성 — 결과 그래프, GIF, 실행 방법
+- [x] README 완성 — 결과 그래프, GIF, 실행 방법 (11-29)
 - [ ] 레포 About: 설명, 토픽
 - [ ] public 전환

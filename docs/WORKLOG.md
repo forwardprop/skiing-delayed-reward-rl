@@ -25,6 +25,11 @@
 - 사용자가 PowerPoint에서 열어 확인: 표지 이름·학번, 발표 시간에 맞춰 장 수 조정, 영상 재생 확인
 - AI 활용 명시 여부 결정, 발표 연습(STUDY 10절 예상 질문)
 
+**추가 (같은 날)**
+- 7번 슬라이드 알고리즘 표: '강의' 열 → '분류'(정책 기반 / 가치 기반) (사용자 요청)
+- 제출용 소스 zip `submission/skiing_rl_source.zip` (git 제외): skiing_rl/, scripts/(서버·Kaggle용 제외), experiments/, requirements.txt, LICENSE — md 문서 없이 (사용자 요청). 압축을 풀어 4개 알고리즘 3,000 step 학습·analyze 실행 확인
+- README를 최종 결과로 다시 씀(11-24 초기 상태로 남아 있었음) + `docs/img/dqn_final.gif`. CLAUDE.md 세션 끝 규칙에 README 갱신 추가
+
 ## 2026-11-28 · 로컬 (추가 실험 4개: 코스 섞기 평가, sticky 학습, 코스 섞기 학습, 화면+CNN)
 **한 일**
 - `CourseShuffle` 래퍼(`skiing_rl/wrappers.py`): 물체가 화면에 들어올 때 RAM x좌표를 ±N 섞어 새 코스. `eval_robust.py`에 shuffle15·shuffle30 조건, `train.py --course-shuffle`
