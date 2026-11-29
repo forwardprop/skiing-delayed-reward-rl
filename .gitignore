@@ -47,3 +47,4 @@ kaggle_out/
 # 발표 PPT: 생성물(동영상 포함)과 npm 패키지는 제외, 생성 스크립트만 커밋
 presentation/node_modules/
 presentation/*.pptx
+submission/
