@@ -1,0 +1,6 @@
+{
+  "name": "skiing-presentation",
+  "private": true,
+  "description": "발표 PPT 생성 (node build_deck.js)",
+  "dependencies": { "pptxgenjs": "^3.12.0" }
+}

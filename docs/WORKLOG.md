@@ -12,6 +12,19 @@
 -
 -->
 
+## 2026-11-29 · 로컬 (최종 표·영상·PPT 초안)
+**한 일**
+- `analyze.py` 다시 실행 → `results/analysis/table.csv`에 4~7차 태그 실험 14줄 추가(기존 줄·곡선 그림은 그대로)
+- 결과 동영상 3개 `videos/ppt/` (git 제외): DQN 재정의 γ0.999 seed 9 학습 전(init, 앞 15초)·후(last, −3,510, 놓침 0), Actor-Critic seed 1 last(직진 −9,013). seed 9 = last.pt greedy 점수 1등. 480×630으로 키움(nearest)
+- **PPT 초안** `presentation/`: `make_data.py`(results/ → data.json, 그래프 숫자) + `build_deck.js`(pptxgenjs, 차트는 PowerPoint 기본 차트라 편집 가능, 영상 내장, 슬라이드마다 발표자 노트). 실행: `cd presentation && npm install && node build_deck.js` → `skiing_rl_발표.pptx`(git 제외). 본문 20장(과제 요구 순서: 문제 정의 → 적용 방법 → 결과 → 결론) + 별첨 4장(소스, 화면 CNN, 탐색 진단, DQN 코드)
+**결정 / 알게 된 것**
+- 디자인: 흰 배경, 가로줄만 있는 표, 맑은 고딕, 파랑(DQN·강조)·빨강(직진 기준선) 두 색만 — "AI 티 나는" 카드·아이콘·장식 줄 없이 (사용자 요청)
+- pptxgenjs는 한 문단에 굵은 글씨 등 run이 여럿이면 run마다 `<a:pPr>`를 써서 글머리표가 지워짐 → 저장할 때 문단마다 첫 pPr만 남기도록 후처리
+- 결론 축: ① 지연 보상은 MC·TD 모두를 막음 ② 시점만 옮기면 DQN 10/10 ③ MC는 γ로 지연을 견디고 TD는 동기화 횟수에 묶임 ④ 가장 큰 차이는 탐색(on/off-policy)
+**다음 할 일**
+- 사용자가 PowerPoint에서 열어 확인: 표지 이름·학번, 발표 시간에 맞춰 장 수 조정, 영상 재생 확인
+- AI 활용 명시 여부 결정, 발표 연습(STUDY 10절 예상 질문)
+
 ## 2026-11-28 · 로컬 (추가 실험 4개: 코스 섞기 평가, sticky 학습, 코스 섞기 학습, 화면+CNN)
 **한 일**
 - `CourseShuffle` 래퍼(`skiing_rl/wrappers.py`): 물체가 화면에 들어올 때 RAM x좌표를 ±N 섞어 새 코스. `eval_robust.py`에 shuffle15·shuffle30 조건, `train.py --course-shuffle`
