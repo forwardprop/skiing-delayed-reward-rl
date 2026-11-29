@@ -27,6 +27,7 @@
 - 작성자: `forwardprop <313776354+forwardprop@users.noreply.github.com>` (레포 로컬 git config로 설정)
 - AI 사용을 숨기지 않기로 함 → Claude가 만든 커밋에는 `Co-Authored-By` 줄을 **넣는다**.
 - 모델 가중치·영상·실행 기록은 커밋하지 않음 (`.gitignore`). CSV·요약 PNG처럼 작은 결과만 `results/`에.
+  예외(11-29 사용자 결정): 골라 놓은 **대표 실행 영상**은 포트폴리오용으로 `docs/videos/`에 커밋, 영상이 든 pptx는 GitHub Release에 첨부 — 단 **발표(12/6) 후에** (CHECKLIST 7절)
 - 밑시딥4 코드를 바탕으로 한 파일은 맨 위에 출처 주석:
   `# Based on deep-learning-from-scratch-4/<경로> (MIT License, Koki Saitoh)` + 수정 내용 한 줄
 

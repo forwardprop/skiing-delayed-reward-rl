@@ -93,5 +93,9 @@ DQN: **4 step마다 갱신**(Nature DQN 2015 Atari 설정, 1 step = 4프레임),
 
 ## 7. 포트폴리오 (채점 후)
 - [x] README 완성 — 결과 그래프, GIF, 실행 방법 (11-29)
+- [ ] **(발표 후, 11-29 사용자 결정 — 그전엔 PPT·영상을 고칠 수 있어서 올리지 않음)** 결과물 올리기
+  - 대표 영상 3개(`videos/ppt/`: 학습 전 DQN, 학습 후 DQN, 직진에 굳은 AC)를 `docs/videos/`에 커밋, README 결과 절에 "학습 전 → 후"로 연결
+  - PPT를 PDF로 내보내 레포에 커밋 (GitHub에서 바로 보이게)
+  - 영상이 들어간 pptx는 GitHub Release에 첨부 (git 기록에 안 남게)
 - [ ] 레포 About: 설명, 토픽
 - [ ] public 전환
