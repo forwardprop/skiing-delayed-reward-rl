@@ -77,7 +77,7 @@ DQN: **4 step마다 갱신**(Nature DQN 2015 Atari 설정, 1 step = 4프레임),
 ## 5. 결과 정리
 - [x] 학습 곡선 그래프 (알고리즘별, γ별) — `scripts/analyze.py` 작성(11-26), 4~7차 포함 최종본 11-29: seed 묶어 `results/analysis/table.csv` + `curve_g<γ>.png`. 튜닝 표(STUDY 8-7)와 값 일치 확인
 - [ ] 결과 표: 최종 점수, 놓친 게이트 수, 무작위 대비
-- [ ] 결과 동영상: 학습 초기 vs 최종
+- [x] 결과 동영상: 학습 초기 vs 최종 (11-29, `videos/ppt/` 3개, git 제외): DQN redistribute γ0.999 seed 9 init(15초로 자름)·last(−3,510, 놓침 0) + Actor-Critic seed 1 last(직진 −9,013). seed 9 = last.pt greedy 점수 1등 → 슬라이드에 "가장 잘된 seed" 명시
 - [ ] 분석: 지연 보상에서 MC vs TD 차이 해석
 
 ## 6. 보고서 (PPT)
