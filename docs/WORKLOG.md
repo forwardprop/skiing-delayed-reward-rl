@@ -12,6 +12,23 @@
 -
 -->
 
+## 2026-12-07 · 로컬 (발표 후 포트폴리오 공개, Oracle 정리)
+**한 일**
+- 12-06 발표 끝남 → CHECKLIST 7절 진행
+- 대표 영상 3개 `docs/videos/`(학습 전·후 DQN, 직진에 굳은 Actor-Critic) + README용 GIF 2개 `docs/img/` 추가. README 결과 절에 "결과 동영상" 표, PDF·Release 링크
+- PPT 표지 `○○○ (학번)` → `「강화학습」 github.com/forwardprop`(`build_deck.js`), 다시 만든 뒤 LibreOffice로 `docs/presentation.pdf`(25쪽). 영상 든 pptx는 **Release `v1.0`**에 첨부(파일명 `skiing_rl_presentation.pptx`)
+- `.gitignore`: `videos/` → `/videos/`(루트만), `!docs/videos/*.mp4`
+- **레포 public 전환** + About 설명(알고리즘 5개)·토픽(a2c, ppo, reward-shaping) 갱신
+- **Oracle `skiing-e5` Terminate**(부트 볼륨 포함). 그 전에 서버 results/가 전부 로컬에 있는지, 체크포인트가 `runs_server/`에 있는지 확인
+**결정 / 알게 된 것**
+- 사용자 결정: 실제 발표본(PowerPoint에서 고친 판)이 아니라 이 컴퓨터의 초안에 표지만 바꿔 공개. 학번은 공개하지 않음
+- 공개 전 git 기록 검사: 토큰·키 없음. 서버 IP는 CLAUDE.md·WORKLOG에 남아 있으나 인스턴스가 없어져 무의미. 첫 커밋 작성자는 Apple 이메일 가리기 주소(그대로 둠)
+- LibreOffice PDF는 한글·영문 사이에 띄어쓰기를 조금 더 넣음("MC 와") — 읽는 데 지장 없어 그대로
+- 처음 Terminate 명령은 `--wait-for-state`와 함께 성공(exit 0)으로 끝났는데 인스턴스는 RUNNING이었음 → 다시 실행해 TERMINATED 확인
+- 이 PC의 `gh`가 오래되어 `gh repo edit --visibility`가 안 됨 → `gh api -X PATCH repos/... -f visibility=public`
+**다음 할 일**
+- (선택) 이산 SAC 등 남은 항목은 과제와 무관 — 할지 사용자 결정
+
 ## 2026-11-29 · 로컬 (최종 표·영상·PPT 초안)
 **한 일**
 - `analyze.py` 다시 실행 → `results/analysis/table.csv`에 4~7차 태그 실험 14줄 추가(기존 줄·곡선 그림은 그대로)

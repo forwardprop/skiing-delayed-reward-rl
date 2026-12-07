@@ -27,7 +27,8 @@
 - 작성자: `forwardprop <313776354+forwardprop@users.noreply.github.com>` (레포 로컬 git config로 설정)
 - AI 사용을 숨기지 않기로 함 → Claude가 만든 커밋에는 `Co-Authored-By` 줄을 **넣는다**.
 - 모델 가중치·영상·실행 기록은 커밋하지 않음 (`.gitignore`). CSV·요약 PNG처럼 작은 결과만 `results/`에.
-  예외(11-29 사용자 결정): 골라 놓은 **대표 실행 영상**은 포트폴리오용으로 `docs/videos/`에 커밋, 영상이 든 pptx는 GitHub Release에 첨부 — 단 **발표(12/6) 후에** (CHECKLIST 7절)
+  예외(11-29 사용자 결정): 골라 놓은 **대표 실행 영상**은 포트폴리오용으로 `docs/videos/`에 커밋, 영상이 든 pptx는 GitHub Release에 첨부 — **12-07 완료** (Release `v1.0`, `docs/presentation.pdf`)
+- **레포는 2026-12-07부터 public** → 학번·이메일·토큰·서버 접속 정보 같은 개인정보는 커밋하지 않음
 - 밑시딥4 코드를 바탕으로 한 파일은 맨 위에 출처 주석:
   `# Based on deep-learning-from-scratch-4/<경로> (MIT License, Koki Saitoh)` + 수정 내용 한 줄
 
@@ -74,6 +75,7 @@
 - RAM 입력 실험은 로컬이 무료 Colab(2코어)보다 빠름. 11-26부터 본 실험은 Oracle 서버(아래 Colab 절 참고), 노트북은 분석·짧은 실험용.
 
 ## Oracle 서버 (본 실험, 2026-11-26~, 체험 크레딧 기한 약 12/26)
+- **2026-12-07 Terminate 완료** (발표 후, 사용자 결정). 아래 내용은 기록용 — 서버는 이제 없음. 체크포인트는 노트북 `runs_server/`
 - `skiing-e5` (E5.Flex 6 OCPU = vCPU 12, 24GB, 도쿄). 접속 `ssh -i ~/.ssh/oci_skiing ubuntu@161.33.217.181` (키는 사용자 노트북에만). 관리는 로컬 Claude Code가 OCI CLI·SSH로
 - 실행: tmux 안에서 `remote_runner.py experiments/oracle_<n>.txt -j 12 --label oracle<n>` → 30분마다 push 전용 clone(`~/push-clone`)에서 results/ push. 다음 대기열은 `while tmux has-session -t <앞 세션>; do sleep 60; done; ...`로 이어 붙임
 - **서버 레포에서 `git pull` 금지** (push-clone이 올린 results/와 충돌). 코드·대기열 갱신은 `git fetch && git checkout origin/main -- <파일>`
