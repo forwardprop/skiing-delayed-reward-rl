@@ -14,7 +14,7 @@ checkpoints/
 *.pth
 *.npz
 *.pkl
-videos/
+/videos/
 *.mp4
 *.gif
 wandb/
@@ -22,6 +22,7 @@ wandb/
 # Small result files (CSV / PNG summaries) and README figures are tracked
 !docs/**/*.gif
 !docs/**/*.png
+!docs/videos/*.mp4
 
 # OS / editor
 .DS_Store

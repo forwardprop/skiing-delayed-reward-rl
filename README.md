@@ -49,6 +49,20 @@ RAM에서 직접 찾은 주소(스키어 x좌표 `RAM[25]`, 남은 게이트 수
 
 ## 결과
 
+발표 자료: [`docs/presentation.pdf`](docs/presentation.pdf) (25쪽, 2026-12-06 발표) · 영상이 들어간 pptx는 [Releases](https://github.com/forwardprop/skiing-delayed-reward-rl/releases)
+
+### 결과 동영상
+
+| ① 학습 전 DQN | ② 학습 후 DQN (재정의 보상) | ③ Actor-Critic (재정의 보상) |
+|:---:|:---:|:---:|
+| <img src="docs/img/dqn_before.gif" width="160" alt="학습 전 DQN: 나무에 걸려 멈춤"> | <img src="docs/img/dqn_final.gif" width="160" alt="학습된 DQN이 게이트 20개를 모두 통과"> | <img src="docs/img/actor_critic_straight.gif" width="160" alt="Actor-Critic이 직진만 함"> |
+| 출발하자마자 꺾어 나무에 걸림 → 시간 초과 −30,000 (앞 15초만) | 게이트 20개 모두 통과, −3,510 | 직진에 굳음: 게이트 11개 놓침, −9,013 |
+| [mp4](docs/videos/dqn_before_training.mp4) | [mp4](docs/videos/dqn_after_training.mp4) | [mp4](docs/videos/actor_critic_straight.mp4) |
+
+γ 0.999, ②는 seed 9의 마지막 체크포인트(greedy), ③은 seed 1. `scripts/record_video.py`로 녹화.
+
+### 최종 성능
+
 ![학습 곡선 (γ 0.999, seed 10개 평균)](results/analysis/curve_g0.999.png)
 
 γ 0.999, seed 10개, 학습 마지막 20% 에피소드의 원래 게임 점수 평균 ([`results/analysis/table.csv`](results/analysis/table.csv)):

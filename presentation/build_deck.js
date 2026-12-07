@@ -151,7 +151,7 @@ pres.addSection({ title: "표지" });
   text(s, "강화학습 기말 프로젝트", { x: 0.8, y: 1.55, w: 7.4, h: 0.4, fontSize: 15, color: C.text2 });
   text(s, "지연 보상에서 MC와 TD는\n어떻게 다르게 배우는가", { x: 0.8, y: 2.05, w: 7.6, h: 1.6, fontSize: 36, bold: true, fontFace: THEME.headFontFace });
   text(s, "Atari Skiing에 정책 경사 5종과 DQN을 직접 구현해 비교", { x: 0.8, y: 3.85, w: 7.6, h: 0.5, fontSize: 18, color: C.text2 });
-  text(s, "충북대학교 지능로봇공학과   ○○○ (학번)", { x: 0.8, y: 5.55, w: 7.4, h: 0.35, fontSize: 14 });
+  text(s, "충북대학교 지능로봇공학과 「강화학습」   github.com/forwardprop", { x: 0.8, y: 5.55, w: 7.4, h: 0.35, fontSize: 14 });
   text(s, "2026. 12. 6.", { x: 0.8, y: 5.95, w: 7.4, h: 0.35, fontSize: 14, color: C.text2 });
   s.addImage({ path: path.join(__dirname, "img", "game.png"), x: 8.75, y: 1.0, w: 3.98, h: 5.22, altText: "Atari Skiing 게임 화면" });
   text(s, "ALE/Skiing-v5 — 학습된 DQN이 게이트를 통과하는 장면", { x: 8.75, y: 6.3, w: 3.98, h: 0.3, fontSize: 10, color: C.text2 });
