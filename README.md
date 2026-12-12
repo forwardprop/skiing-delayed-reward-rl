@@ -124,6 +124,16 @@ python scripts/eval_robust.py runs/dqn_*/last.pt --episodes 20 -j 4
 `--reward`: `original`(원래), `redistribute`(재정의), `add`(보너스만 더함, 비교용) ·
 그 밖에 `--obs screen`(화면 + CNN), `--sticky 0.25`, `--course-shuffle 15`, `--target-sync`, `--ent-coef`
 
+## 향후 계획 (아직 하지 않음)
+
+아래 두 가지는 다음에 해 보고 싶은 실험이며, 아직 구현하거나 돌린 결과가 없습니다.
+
+1. **정책 기반 off-policy 방법**: 이번 실험에서 on-policy 정책 경사 계열(REINFORCE ~ PPO)은 모두 엔트로피 0으로 직진에 굳었고, off-policy인 DQN만 경험 재생으로 벗어났습니다.
+   정책을 직접 배우면서 경험 재생을 쓰는 방법으로, 이 차이가 "정책 기반 vs 가치 기반"이 아니라 "on-policy vs off-policy" 때문인지 확인하려 합니다.
+   후보: 이산 행동용 SAC ([`docs/STUDY.md`](docs/STUDY.md) 8-6에 다음 단계로 적어 둔 것).
+2. **행동(action) 설정 바꾸기**: 지금은 `NOOP`, `RIGHT`, `LEFT` 3개를 고르고, 한 번 고른 행동을 4프레임 동안 반복합니다.
+   행동 구성을 바꿔도 위 결과(정책 경사 계열이 직진에 굳고, 재정의 보상의 DQN은 성공)가 유지되는지 보려 합니다. 구체적인 방법은 아직 정하지 않았습니다 (후보 예: 행동을 반복하는 프레임 수 바꾸기).
+
 ## Acknowledgements
 
 - 알고리즘 구현은 『밑바닥부터 시작하는 딥러닝 4』(사이토 고키, 한빛미디어, 2024)의 예제 코드
