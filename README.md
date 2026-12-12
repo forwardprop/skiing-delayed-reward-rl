@@ -124,6 +124,11 @@ python scripts/eval_robust.py runs/dqn_*/last.pt --episodes 20 -j 4
 `--reward`: `original`(원래), `redistribute`(재정의), `add`(보너스만 더함, 비교용) ·
 그 밖에 `--obs screen`(화면 + CNN), `--sticky 0.25`, `--course-shuffle 15`, `--target-sync`, `--ent-coef`
 
+## 느낀 점
+
+정책 기반 방법이 무조건 더 좋을 줄 알았는데, 그렇지 않았습니다. 어떤 문제를 푸느냐에 따라 가치 기반 방법이 더 좋은 경우도 있었습니다.
+이 프로젝트에서는 가치 기반인 DQN만 직진 정책을 넘었고 정책 기반 5개는 모두 넘지 못했습니다. 다만 가치 기반은 DQN 하나만 해 봤고, 차이가 탐색 방식(on-policy / off-policy)에서 왔을 수도 있어서 아래 향후 계획 1번으로 확인해 보려 합니다.
+
 ## 향후 계획 (아직 하지 않음)
 
 아래 두 가지는 다음에 해 보고 싶은 실험이며, 아직 구현하거나 돌린 결과가 없습니다.
