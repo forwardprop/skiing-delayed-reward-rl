@@ -130,6 +130,7 @@ python scripts/eval_robust.py runs/dqn_*/last.pt --episodes 20 -j 4
   ([WegraLee/deep-learning-from-scratch-4](https://github.com/WegraLee/deep-learning-from-scratch-4), MIT License)를 바탕으로 수정했습니다.
   원본을 바탕으로 한 파일은 파일 맨 위에 출처와 바꾼 내용을 표기합니다.
 - 충북대학교 지능로봇공학과 「강화학습」(2026-2) 텀 프로젝트로 진행했습니다.
+- 코드 작성, 실험 진행, 문서 정리에 Anthropic의 AI인 Claude(claude.ai, Claude Code)의 도움을 받았습니다.
 
 ## License
 
